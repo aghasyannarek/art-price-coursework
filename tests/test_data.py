@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from src.data import REQUIRED, fit_features, global_batches, grouped_split, load_rows, prepare, transform
+from src.data import REQUIRED, artist_reference_values, fit_features, global_batches, grouped_split, load_rows, prepare, transform
 from tools.normalize_repod import numeric
 
 
@@ -91,6 +91,20 @@ class DataTests(unittest.TestCase):
             self.assertEqual(manifest["max_categories"], 5)
             self.assertEqual((Path(tmp) / "small/splits.json").read_bytes(),
                              (Path(tmp) / "large/splits.json").read_bytes())
+
+    def test_artist_reference_excludes_whole_artwork_and_ignores_prediction_targets(self):
+        rows = fixture()
+        features = fit_features(rows, artist_prior=5)
+        reference = artist_reference_values(rows, features["artist_reference"], exclude_artwork=True)
+        altered = [{**row, "price": "100000"} if row["artwork_id"] == rows[0]["artwork_id"] else row for row in rows]
+        altered_features = fit_features(altered, artist_prior=5)
+        altered_reference = artist_reference_values(altered, altered_features["artist_reference"], exclude_artwork=True)
+        np.testing.assert_allclose(reference[:2], altered_reference[:2], rtol=1e-12)
+        np.testing.assert_array_equal(transform(rows[:2], features), transform(altered[:2], features))
+        unknown = {**rows[0], "artist": "UNSEEN", "price": ""}
+        values = artist_reference_values([unknown], features["artist_reference"])
+        self.assertEqual(values[0, 1], 0)
+        self.assertTrue(np.isfinite(transform([unknown], features)).all())
 
     def test_ambiguous_money_is_rejected(self):
         for value in ["1,200", "1.200,00", "1200 PLN", True, float("inf")]:

@@ -33,7 +33,8 @@ def check(prepared, normalized, workbook):
         raise ValueError("Normalized CSV differs from prepared manifest")
     train_rows = [r for r in rows if r["artwork_id"] in sets["train"]]
     fitted = json.loads((root / "features.json").read_text())
-    if fitted != fit_features(train_rows, max_categories=manifest.get("max_categories", 128)):
+    if fitted != fit_features(train_rows, max_categories=manifest.get("max_categories", 128),
+                              artist_prior=manifest.get("artist_prior")):
         raise ValueError("Feature encoder does not match training rows only")
     prices = np.array([float(r["price"]) for r in rows])
     areas = np.array([float(r["area"]) for r in rows if r["area"]])

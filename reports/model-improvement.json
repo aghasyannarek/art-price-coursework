@@ -1,121 +1,222 @@
 {
-  "selected_utc": "2026-11-14T15:00:53.625761+00:00",
-  "execution_environment": "local CPU",
-  "selection_criterion": "Minimum validation RMSE among six fixed candidate configurations; best epoch by validation RMSE within each trial",
-  "test_used_for_parameter_selection": false,
-  "previous_test_results_inspected": true,
-  "evaluation_scope": "Exploratory improvement following inspection of the original test predictions",
-  "training_config": {
-    "epochs": 40,
-    "global_batch": 128,
-    "width": 64,
-    "learning_rate": 0.003,
-    "weight_decay": 0.0001,
-    "seed": 42,
-    "threads": 2,
-    "target_transform": "sqrt"
+  "evaluation_scope": "Exploratory development after inspection of the original test predictions",
+  "first_stage": {
+    "selected_utc": "2026-11-14T15:00:53.625761+00:00",
+    "execution_environment": "local CPU",
+    "selection_criterion": "Minimum validation RMSE among six fixed candidate configurations; best epoch by validation RMSE within each trial",
+    "test_used_for_parameter_selection": false,
+    "previous_test_results_inspected": true,
+    "evaluation_scope": "Exploratory improvement following inspection of the original test predictions",
+    "training_config": {
+      "epochs": 40,
+      "global_batch": 128,
+      "width": 64,
+      "learning_rate": 0.003,
+      "weight_decay": 0.0001,
+      "seed": 42,
+      "threads": 2,
+      "target_transform": "sqrt"
+    },
+    "model_sha256": "518a820bb56b9ca532f502a9173bdfe810f61aa4e479d223a1f3bdb27f93714b",
+    "dataset_sha256": "df42e0a5fc918d97556c97cb4f0f9c3c58bb47fbe09540142e9ca28668670d6f",
+    "source_sha256": {
+      "src/data.py": "bf819a7ba58282f8908714fb848e913aeb9a986a012b3a4ac38ac370b419ae3c",
+      "src/train.py": "3d4c1f9cb115daa63ea5c08833495c8f2bc29047775b85a22918c8dbfbf2251c",
+      "src/predict.py": "0f25338efaa707b6ad00895a0a4b5906ab20210412244790c6d2fca34103718b"
+    },
+    "training_base_commit": "89607bc3fe07453f9c8bd34dfa543c68dc57f9d9",
+    "training_worktree_had_uncommitted_changes": true,
+    "split_counts": {
+      "train": 29755,
+      "validation": 6255,
+      "test": 6236
+    },
+    "split_membership_and_target_values_match_original": true,
+    "selected_validation": {
+      "epoch": 29,
+      "mae": 109.8916626779432,
+      "rmse": 317.5496878124275
+    },
+    "candidate_results": [
+      {
+        "name": "categories-128-log1p",
+        "max_categories": 128,
+        "target": "log1p",
+        "input_features": 410,
+        "best_validation": {
+          "epoch": 13,
+          "mae": 113.04274035323198,
+          "rmse": 329.25879141185914
+        },
+        "seconds": 22.84481163599412
+      },
+      {
+        "name": "categories-128-sqrt",
+        "max_categories": 128,
+        "target": "sqrt",
+        "input_features": 410,
+        "best_validation": {
+          "epoch": 10,
+          "mae": 116.10862045546496,
+          "rmse": 321.90139012080925
+        },
+        "seconds": 25.84979891400144
+      },
+      {
+        "name": "categories-128-price",
+        "max_categories": 128,
+        "target": "price",
+        "input_features": 410,
+        "best_validation": {
+          "epoch": 13,
+          "mae": 134.27662223740447,
+          "rmse": 328.2713317663436
+        },
+        "seconds": 23.799884050997207
+      },
+      {
+        "name": "categories-512-log1p",
+        "max_categories": 512,
+        "target": "log1p",
+        "input_features": 1427,
+        "best_validation": {
+          "epoch": 6,
+          "mae": 108.0651657834534,
+          "rmse": 326.8214850030475
+        },
+        "seconds": 52.46535306000442
+      },
+      {
+        "name": "categories-512-sqrt",
+        "max_categories": 512,
+        "target": "sqrt",
+        "input_features": 1427,
+        "best_validation": {
+          "epoch": 29,
+          "mae": 109.8916626779432,
+          "rmse": 317.5496878124275
+        },
+        "seconds": 45.43861117500637
+      },
+      {
+        "name": "categories-512-price",
+        "max_categories": 512,
+        "target": "price",
+        "input_features": 1427,
+        "best_validation": {
+          "epoch": 12,
+          "mae": 127.66920404866826,
+          "rmse": 331.54915652270824
+        },
+        "seconds": 46.2882313049995
+      }
+    ],
+    "feature_categories": {
+      "original_limit_per_field": 128,
+      "new_limit_per_field": 512,
+      "original_inputs": 410,
+      "new_inputs": 1427,
+      "training_artist_coverage_original": 0.5307007225676357,
+      "training_artist_coverage_new": 0.7367165182322298
+    },
+    "software_tests_passed": 17,
+    "test_comparison": {
+      "original": {
+        "mae": 101.07733096510701,
+        "rmse": 251.44978202194434,
+        "count": 6236
+      },
+      "improved": {
+        "mae": 100.81209548483201,
+        "rmse": 261.67441151350044,
+        "count": 6236
+      },
+      "fraction_of_records_with_smaller_absolute_error": 0.5303078896728672,
+      "median_absolute_error_original": 45.75346565044896,
+      "median_absolute_error_improved": 42.24897271121859
+    },
+    "example_lot_43368205": {
+      "actual_eur": 1815.0,
+      "original_prediction_eur": 115.94681126219773,
+      "improved_prediction_eur": 80.27929784365284
+    },
+    "independent_batched_evaluation": {
+      "mae": 100.81209548483203,
+      "rmse": 261.67441151350044,
+      "count": 6236
+    }
   },
-  "model_sha256": "518a820bb56b9ca532f502a9173bdfe810f61aa4e479d223a1f3bdb27f93714b",
-  "dataset_sha256": "df42e0a5fc918d97556c97cb4f0f9c3c58bb47fbe09540142e9ca28668670d6f",
-  "source_sha256": {
-    "src/data.py": "bf819a7ba58282f8908714fb848e913aeb9a986a012b3a4ac38ac370b419ae3c",
-    "src/train.py": "3d4c1f9cb115daa63ea5c08833495c8f2bc29047775b85a22918c8dbfbf2251c",
-    "src/predict.py": "0f25338efaa707b6ad00895a0a4b5906ab20210412244790c6d2fca34103718b"
-  },
-  "training_base_commit": "89607bc3fe07453f9c8bd34dfa543c68dc57f9d9",
-  "training_worktree_had_uncommitted_changes": true,
-  "split_counts": {
-    "train": 29755,
-    "validation": 6255,
-    "test": 6236
-  },
-  "split_membership_and_target_values_match_original": true,
-  "selected_validation": {
-    "epoch": 29,
-    "mae": 109.8916626779432,
-    "rmse": 317.5496878124275
-  },
-  "candidate_results": [
+  "followup_candidate_results": [
     {
-      "name": "categories-128-log1p",
-      "max_categories": 128,
+      "name": "artist-reference-5-log1p",
+      "strength": 5,
       "target": "log1p",
-      "input_features": 410,
+      "input_features": 412,
+      "learning_rate": 0.001,
       "best_validation": {
-        "epoch": 13,
-        "mae": 113.04274035323198,
-        "rmse": 329.25879141185914
+        "epoch": 17,
+        "mae": 103.3179175054584,
+        "rmse": 316.3510200340733,
+        "count": 6255
       },
-      "seconds": 22.84481163599412
+      "seconds": 13.498446205005166
     },
     {
-      "name": "categories-128-sqrt",
-      "max_categories": 128,
+      "name": "artist-reference-5-sqrt",
+      "strength": 5,
       "target": "sqrt",
-      "input_features": 410,
-      "best_validation": {
-        "epoch": 10,
-        "mae": 116.10862045546496,
-        "rmse": 321.90139012080925
-      },
-      "seconds": 25.84979891400144
-    },
-    {
-      "name": "categories-128-price",
-      "max_categories": 128,
-      "target": "price",
-      "input_features": 410,
-      "best_validation": {
-        "epoch": 13,
-        "mae": 134.27662223740447,
-        "rmse": 328.2713317663436
-      },
-      "seconds": 23.799884050997207
-    },
-    {
-      "name": "categories-512-log1p",
-      "max_categories": 512,
-      "target": "log1p",
-      "input_features": 1427,
-      "best_validation": {
-        "epoch": 6,
-        "mae": 108.0651657834534,
-        "rmse": 326.8214850030475
-      },
-      "seconds": 52.46535306000442
-    },
-    {
-      "name": "categories-512-sqrt",
-      "max_categories": 512,
-      "target": "sqrt",
-      "input_features": 1427,
+      "input_features": 412,
+      "learning_rate": 0.001,
       "best_validation": {
         "epoch": 29,
-        "mae": 109.8916626779432,
-        "rmse": 317.5496878124275
+        "mae": 106.27673415299918,
+        "rmse": 307.78338730925964,
+        "count": 6255
       },
-      "seconds": 45.43861117500637
+      "seconds": 12.649028749001445
     },
     {
-      "name": "categories-512-price",
-      "max_categories": 512,
-      "target": "price",
-      "input_features": 1427,
+      "name": "artist-reference-20-log1p",
+      "strength": 20,
+      "target": "log1p",
+      "input_features": 412,
+      "learning_rate": 0.001,
       "best_validation": {
-        "epoch": 12,
-        "mae": 127.66920404866826,
-        "rmse": 331.54915652270824
+        "epoch": 37,
+        "mae": 105.09877189854666,
+        "rmse": 326.4730127958063,
+        "count": 6255
       },
-      "seconds": 46.2882313049995
+      "seconds": 13.000237292995735
+    },
+    {
+      "name": "artist-reference-20-sqrt",
+      "strength": 20,
+      "target": "sqrt",
+      "input_features": 412,
+      "learning_rate": 0.001,
+      "best_validation": {
+        "epoch": 29,
+        "mae": 107.18946388951768,
+        "rmse": 308.9121629567712,
+        "count": 6255
+      },
+      "seconds": 12.998398209005245
     }
   ],
-  "feature_categories": {
-    "original_limit_per_field": 128,
-    "new_limit_per_field": 512,
-    "original_inputs": 410,
-    "new_inputs": 1427,
-    "training_artist_coverage_original": 0.5307007225676357,
-    "training_artist_coverage_new": 0.7367165182322298
+  "selected_followup": {
+    "name": "artist-reference-5-sqrt",
+    "strength": 5,
+    "target": "sqrt",
+    "input_features": 412,
+    "learning_rate": 0.001,
+    "best_validation": {
+      "epoch": 29,
+      "mae": 106.27673415299918,
+      "rmse": 307.78338730925964,
+      "count": 6255
+    },
+    "seconds": 12.649028749001445
   },
-  "software_tests_passed": 17
+  "followup_selection_criterion": "Minimum validation RMSE among four artist-reference candidates; test targets excluded from training and hyperparameter selection"
 }
