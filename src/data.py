@@ -90,7 +90,7 @@ def transform(rows, features):
     return np.concatenate(blocks, axis=1).astype(np.float32)
 
 
-def prepare(csv_path, output, currency, seed=42, kind="real"):
+def prepare(csv_path, output, currency, seed=42, kind="real", max_categories=128):
     if kind not in ("real", "synthetic"):
         raise ValueError("Unknown dataset kind")
     out = Path(output)
@@ -98,7 +98,7 @@ def prepare(csv_path, output, currency, seed=42, kind="real"):
         raise ValueError("Output directory must be empty; preserve existing dataset versions")
     rows = load_rows(csv_path)
     splits = grouped_split(rows, seed)
-    features = fit_features([rows[i] for i in splits["train"]])
+    features = fit_features([rows[i] for i in splits["train"]], max_categories=max_categories)
     out.mkdir(parents=True, exist_ok=True)
     json_write(out / "features.json", features)
     json_write(out / "splits.json", {k: [rows[i]["artwork_id"] for i in v] for k, v in splits.items()})
@@ -107,7 +107,7 @@ def prepare(csv_path, output, currency, seed=42, kind="real"):
         np.savez_compressed(out / f"{name}.npz", x=transform(part, features),
                             y=np.array([float(r["price"]) for r in part], dtype=np.float64))
     manifest = {"schema_version": 1, "dataset_kind": kind, "currency": currency,
-                "source_sha256": digest(csv_path), "split_seed": seed,
+                "source_sha256": digest(csv_path), "split_seed": seed, "max_categories": max_categories,
                 "rows": len(rows), "groups": len({r["artwork_id"] for r in rows}),
                 "counts": {k: len(v) for k, v in splits.items()},
                 "files": {p.name: digest(p) for p in sorted(out.iterdir()) if p.is_file()}}

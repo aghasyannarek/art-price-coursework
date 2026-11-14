@@ -30,6 +30,22 @@ def model_for(features, width):
     )
 
 
+def training_target(prices, target_transform):
+    if target_transform == "log1p":
+        return torch.log1p(prices).float()
+    if target_transform == "sqrt":
+        return prices.sqrt().float() / 10
+    raise ValueError(f"Unknown target transform: {target_transform}")
+
+
+def price_from_output(output, target_transform="log1p"):
+    if target_transform == "log1p":
+        return torch.expm1(output.double()).clamp_min(0)
+    if target_transform == "sqrt":
+        return output.double().clamp_min(0).square() * 100
+    raise ValueError(f"Unknown target transform: {target_transform}")
+
+
 def reduce_max(value, world):
     t = torch.tensor(value, dtype=torch.float64)
     if world > 1:
@@ -43,7 +59,7 @@ def barrier(world):
 
 
 @torch.no_grad()
-def evaluate(model, x, y, rank, world):
+def evaluate(model, x, y, rank, world, target_transform="log1p"):
     """Strided evaluation has no padding; reduce sums/count once across ranks."""
     model.eval()
     totals = torch.zeros(3, dtype=torch.float64)
@@ -51,7 +67,7 @@ def evaluate(model, x, y, rank, world):
     for part in range(0, len(indices), 1024):
         ids = indices[part:part + 1024]
         # The inverse transform has no fitted/test-dependent clipping threshold.
-        pred = torch.expm1(model(x[ids]).squeeze(1).double()).clamp_min(0)
+        pred = price_from_output(model(x[ids]).squeeze(1), target_transform)
         error = pred - y[ids]
         totals += torch.stack((error.abs().sum(), error.square().sum(), torch.tensor(float(len(ids)))))
     if world > 1:
@@ -87,7 +103,7 @@ def run(args):
         with np.load(data_path / f"{split}.npz", allow_pickle=False) as archive:
             data[split] = (torch.from_numpy(archive["x"]), torch.from_numpy(archive["y"]))
     x_train, y_train = data["train"]
-    targets = torch.log1p(y_train).float()
+    targets = training_target(y_train, args.target_transform)
     # Validate before starting any DDP collective in the optimization loop.
     next(global_batches(len(y_train), args.global_batch, world, rank, args.seed))
     model = model_for(x_train.shape[1], args.width)
@@ -136,7 +152,7 @@ def run(args):
             optimizer.step()
         train_seconds += reduce_max(time.perf_counter() - epoch_start, world)
         # Call unwrapped model: evaluation ranks may have different batch counts.
-        metrics = evaluate(model, *data["validation"], rank, world)
+        metrics = evaluate(model, *data["validation"], rank, world, args.target_transform)
         if metrics["rmse"] < best_rmse:
             best_rmse, best_state, best_epoch = metrics["rmse"], copy.deepcopy(model.state_dict()), epoch + 1
         record = {"epoch": epoch + 1, "validation_rmse": metrics["rmse"], "validation_mae": metrics["mae"]}
@@ -149,7 +165,8 @@ def run(args):
     model.load_state_dict(best_state)
     final_metrics = {"validation_rmse": best_rmse, "best_epoch": best_epoch}
     if args.evaluate_test:
-        final_metrics.update({f"test_{k}": v for k, v in evaluate(model, *data["test"], rank, world).items()})
+        final_metrics.update({f"test_{k}": v for k, v in
+                              evaluate(model, *data["test"], rank, world, args.target_transform).items()})
     usage = resource.getrusage(resource.RUSAGE_SELF)
     local_resources = {**evidence, "process_cpu_seconds": usage.ru_utime + usage.ru_stime,
                        "peak_process_rss_mb": usage.ru_maxrss / 1024.0}
@@ -176,7 +193,8 @@ def run(args):
                   "samples_per_epoch": len(y_train) // args.global_batch * args.global_batch,
                   "dropped_train_samples_per_epoch": len(y_train) % args.global_batch}
         torch.save({"state_dict": best_state, "input_features": x_train.shape[1], "width": args.width,
-                    "target_transform": "log1p", "dataset_sha256": result["dataset_sha256"]}, out / "model.pt")
+                    "target_transform": args.target_transform,
+                    "dataset_sha256": result["dataset_sha256"]}, out / "model.pt")
         json_write(out / "run.json", result)
         json_write(out / "history.json", history)
         (out / "features.json").write_bytes((data_path / "features.json").read_bytes())
@@ -203,6 +221,7 @@ def parser():
     p.add_argument("--weight-decay", type=float, default=0.0001)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--threads", type=int, default=2)
+    p.add_argument("--target-transform", choices=["log1p", "sqrt"], default="log1p")
     p.add_argument("--evaluate-test", action="store_true")
     p.add_argument("--no-mlflow", action="store_true", help="For offline software checks")
     return p

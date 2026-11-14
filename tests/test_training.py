@@ -17,6 +17,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(importlib.util.find_spec("torch"), "PyTorch is not installed in this environment")
 class TrainingTests(unittest.TestCase):
+    def test_price_transforms_round_trip_and_reject_unknown_values(self):
+        import torch
+        from src.train import price_from_output, training_target
+        prices = torch.tensor([0, 1, 90, 1815, 35000], dtype=torch.float64)
+        for transform_name in ("log1p", "sqrt"):
+            with self.subTest(target_transform=transform_name):
+                decoded = price_from_output(training_target(prices, transform_name), transform_name)
+                torch.testing.assert_close(decoded, prices, rtol=1e-6, atol=1e-5)
+                self.assertEqual(price_from_output(torch.tensor([-1.0]), transform_name).item(), 0)
+        with self.assertRaises(ValueError):
+            price_from_output(prices, "unknown")
+        with self.assertRaises(ValueError):
+            training_target(prices, "unknown")
+
     def test_single_and_two_process_training_and_checkpoint(self):
         import torch
         with tempfile.TemporaryDirectory() as tmp:
@@ -45,6 +59,27 @@ class TrainingTests(unittest.TestCase):
                 np.testing.assert_allclose(value.numpy(), c2["state_dict"][key].numpy(), rtol=1e-4, atol=1e-6)
             subprocess.run([sys.executable, "-m", "src.predict", "--model-dir", str(single), "--input", str(source),
                             "--output", str(root / "predictions.csv")], cwd=ROOT, check=True, timeout=30)
+            sqrt_run = root / "sqrt"
+            subprocess.run([sys.executable, "-m", "src.train", *common, "--target-transform", "sqrt",
+                            "--output", str(sqrt_run)], cwd=ROOT, check=True, timeout=120)
+            sqrt_checkpoint = torch.load(sqrt_run / "model.pt", weights_only=True)
+            self.assertEqual(sqrt_checkpoint["target_transform"], "sqrt")
+            subprocess.run([sys.executable, "-m", "src.predict", "--model-dir", str(sqrt_run),
+                            "--input", str(source), "--output", str(root / "sqrt-predictions.csv")],
+                           cwd=ROOT, check=True, timeout=30)
+            import csv
+            from src.data import transform
+            from src.train import model_for
+            with source.open() as f:
+                rows = list(csv.DictReader(f))
+            model = model_for(sqrt_checkpoint["input_features"], sqrt_checkpoint["width"])
+            model.load_state_dict(sqrt_checkpoint["state_dict"])
+            features = json.loads((sqrt_run / "features.json").read_text())
+            with torch.no_grad():
+                expected = model(torch.from_numpy(transform(rows, features))).squeeze(1).double().clamp_min(0).square() * 100
+            with (root / "sqrt-predictions.csv").open() as f:
+                actual = [float(row["predicted_price"]) for row in csv.DictReader(f)]
+            np.testing.assert_allclose(actual, expected.numpy(), rtol=1e-6)
 
 
 if __name__ == "__main__":

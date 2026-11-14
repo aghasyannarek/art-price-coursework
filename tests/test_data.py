@@ -73,6 +73,25 @@ class DataTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_rows(path)
 
+    def test_larger_vocabulary_preserves_categories_and_split(self):
+        rows = fixture()
+        small = fit_features(rows, max_categories=2)
+        large = fit_features(rows, max_categories=5)
+        self.assertEqual(len(small["vocabulary"]["artist"]), 2)
+        self.assertEqual(len(large["vocabulary"]["artist"]), 5)
+        self.assertEqual(transform(rows, large).shape[1], transform(rows, small).shape[1] + 3)
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "fixture.csv"
+            with source.open("w", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=REQUIRED)
+                writer.writeheader()
+                writer.writerows(rows)
+            prepare(source, Path(tmp) / "small", "DEMO", kind="synthetic", max_categories=2)
+            manifest = prepare(source, Path(tmp) / "large", "DEMO", kind="synthetic", max_categories=5)
+            self.assertEqual(manifest["max_categories"], 5)
+            self.assertEqual((Path(tmp) / "small/splits.json").read_bytes(),
+                             (Path(tmp) / "large/splits.json").read_bytes())
+
     def test_ambiguous_money_is_rejected(self):
         for value in ["1,200", "1.200,00", "1200 PLN", True, float("inf")]:
             with self.assertRaises(ValueError):

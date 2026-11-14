@@ -7,7 +7,7 @@ from pathlib import Path
 import torch
 
 from src.data import NUMERIC, CATEGORICAL, transform
-from src.train import model_for
+from src.train import model_for, price_from_output
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
@@ -29,7 +29,8 @@ if __name__ == "__main__":
     model.load_state_dict(checkpoint["state_dict"])
     model.eval()
     with torch.no_grad():
-        prediction = torch.expm1(model(torch.from_numpy(transform(rows, features))).squeeze(1).double()).clamp_min(0)
+        output = model(torch.from_numpy(transform(rows, features))).squeeze(1)
+        prediction = price_from_output(output, checkpoint.get("target_transform", "log1p"))
     if not torch.isfinite(prediction).all():
         raise RuntimeError("Non-finite prediction")
     with open(a.output, "w", newline="", encoding="utf-8") as f:
