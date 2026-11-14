@@ -101,12 +101,12 @@ def build(root=ROOT, scaling_path=None):
                          'text.color': DARK, 'axes.labelcolor': DARK, 'axes.edgecolor': GREY,
                          'xtick.color': DARK, 'ytick.color': DARK, 'figure.facecolor': 'white'})
     euro = FuncFormatter(lambda value, _: f'{value:,.0f}')
-    common_note = 'Տեղային բարելավված մոդել · 6,236 փորձարկման լոտ · նույն test-ի հետազոտական վերաօգտագործում'
+    common_note = 'Տեղային բարելավված մոդել · 6,236 փորձարկման գրառում · նույն test-ի հետազոտական վերաօգտագործում'
 
     # 1. Full-range scatter and an explicitly labelled zoom; no sampled points.
     fig, axes = plt.subplots(1, 2, figsize=(12.8, 7.2), gridspec_kw={'wspace': .27})
     fig.suptitle('Իրական գինը և մոդելի կանխատեսումը', x=.075, ha='left', fontsize=23, y=.95)
-    fig.text(.075, .855, 'Յուրաքանչյուր կետը մեկ լոտ է։ Կտրտված գիծը ճշգրիտ կանխատեսումն է։', fontsize=12, color=GREY)
+    fig.text(.075, .855, 'Յուրաքանչյուր կետը մեկ աճուրդային գրառում է։ Կտրտված գիծը ճշգրիտ կանխատեսումն է։', fontsize=12, color=GREY)
     bound = float(np.ceil(max(actual.max(), predicted.max()) / 1000) * 1000)
     inside = int(np.sum((actual <= 1000) & (predicted <= 1000)))
     for ax, top, label in zip(axes, [bound, 1000], ['Ամբողջ գնային միջակայքը', 'Խոշորացում՝ մինչև 1,000 EUR']):
@@ -127,10 +127,10 @@ def build(root=ROOT, scaling_path=None):
     lot_index = {r['lot_id']: i for i, r in enumerate(comparisons)}
     chosen = [(close, 'Մոտ կանխատեսում', 'near_median_price_and_error_at_most_5'),
               (typical, 'Մեդիանին մոտ բացարձակ սխալ', 'nearest_median_error_with_price_100_to_300'),
-              (lot_index['59795855'], 'Թանկ լոտի օրինակ', 'illustrative_named_lot_59795855'),
+              (lot_index['59795855'], 'Թանկ գործի օրինակ', 'illustrative_named_lot_59795855'),
               (lot_index['60478763'], 'Մեծ սխալի օրինակ', 'illustrative_named_lot_60478763')]
     fig, axes = plt.subplots(2, 2, figsize=(12.8, 7.2))
-    fig.suptitle('Ինչպես է մոդելը կանխատեսում առանձին լոտերը', x=.075, ha='left', fontsize=22, y=.96)
+    fig.suptitle('Առանձին գործերի գնի կանխատեսումներ', x=.075, ha='left', fontsize=22, y=.96)
     examples = []
     for ax, (idx, title, rule) in zip(axes.flat, chosen):
         a, p = float(actual[idx]), float(predicted[idx])
@@ -141,7 +141,7 @@ def build(root=ROOT, scaling_path=None):
         ax.set_ylim(-.65, 1.65)
         for y, value in zip([1, 0], [a, p]):
             ax.text(value + max(a, p)*.035, y, f'€{value:,.2f}', va='center', fontsize=12, weight='bold')
-        ax.set_title(f'{title}\n{inputs[idx]["artist"]} · լոտ {comparisons[idx]["lot_id"]}', loc='left', fontsize=12, pad=10)
+        ax.set_title(f'{title}\n{inputs[idx]["artist"]} · գրառում {comparisons[idx]["lot_id"]}', loc='left', fontsize=12, pad=10)
         ax.text(.02, -.38, f'Բացարձակ սխալ՝ €{abs(p-a):,.2f}', transform=ax.transAxes, fontsize=11, color=ORANGE)
         ax.xaxis.set_major_formatter(euro)
         ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
@@ -166,8 +166,8 @@ def build(root=ROOT, scaling_path=None):
     bars = ax.bar(labels, shares, width=.62, color=BLUE, edgecolor=DARK, linewidth=.5)
     bars[-1].set_color(ORANGE); bars[-1].set_hatch('//')
     for bar, share, count in zip(bars, shares, counts):
-        ax.text(bar.get_x()+bar.get_width()/2, share+.8, f'{share:.1f}%\n{count:,} լոտ', ha='center', fontsize=12)
-    ax.set(ylim=(0, max(shares)*1.32), ylabel='Փորձարկման լոտերի բաժինը, %', xlabel='Բացարձակ սխալի միջակայքը, EUR')
+        ax.text(bar.get_x()+bar.get_width()/2, share+.8, f'{share:.1f}%\n{count:,} գրառում', ha='center', fontsize=12)
+    ax.set(ylim=(0, max(shares)*1.32), ylabel='Փորձարկման գրառումների բաժինը, %', xlabel='Բացարձակ սխալի միջակայքը, EUR')
     style_axis(ax)
     fig.subplots_adjust(left=.09, right=.97, top=.76, bottom=.23)
     finish(fig, out / '03-error-distribution.png',
@@ -189,7 +189,7 @@ def build(root=ROOT, scaling_path=None):
     ax.legend(frameon=False, loc='upper left', fontsize=13); style_axis(ax)
     fig.subplots_adjust(left=.09, right=.97, top=.82, bottom=.24)
     finish(fig, out / '04-model-comparison.png',
-           'Նույն 6,236 test լոտերը։ Բարելավված մոդելի ուսուցումը կատարվել է տեղային CPU-ով։\nՆախորդ test-ի ուսումնասիրությունից հետո կատարված զարգացում․ նոր անկախ holdout չէ։')
+           'Նույն 6,236 test գրառումները։ Բարելավված մոդելի ուսուցումը կատարվել է տեղային CPU-ով։\nՆախորդ test-ի ուսումնասիրությունից հետո կատարված զարգացում․ նոր անկախ holdout չէ։')
 
     # 5. Separate controlled Azure experiment: recompute mean/sample SD from six raw runs.
     if scaling_path is not None:
