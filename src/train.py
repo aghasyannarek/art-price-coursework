@@ -21,8 +21,13 @@ from src.data import digest, global_batches, json_write
 
 
 def model_for(features, width):
-    return nn.Sequential(nn.Linear(features, width), nn.ReLU(), nn.Linear(width, width),
-                         nn.ReLU(), nn.Linear(width, 1))
+    return nn.Sequential(
+        nn.Linear(features, width),
+        nn.ReLU(),
+        nn.Linear(width, width),
+        nn.ReLU(),
+        nn.Linear(width, 1),
+    )
 
 
 def reduce_max(value, world):
@@ -86,8 +91,12 @@ def run(args):
     # Validate before starting any DDP collective in the optimization loop.
     next(global_batches(len(y_train), args.global_batch, world, rank, args.seed))
     model = model_for(x_train.shape[1], args.width)
-    wrapped = DistributedDataParallel(model) if world > 1 else model
-    optimizer = torch.optim.AdamW(wrapped.parameters(), lr=args.learning_rate, weight_decay=args.weight_decay)
+    training_model = DistributedDataParallel(model) if world > 1 else model
+    optimizer = torch.optim.AdamW(
+        training_model.parameters(),
+        lr=args.learning_rate,
+        weight_decay=args.weight_decay,
+    )
     loss_fn = nn.MSELoss()
     load_seconds = reduce_max(time.perf_counter() - data_start, world)
     evidence = {"rank": rank, "world_size": world, "hostname": socket.gethostname(),
@@ -116,12 +125,13 @@ def run(args):
     loop_start, train_seconds, best_rmse, best_state, best_epoch = time.perf_counter(), 0.0, float("inf"), None, 0
     history = []
     for epoch in range(args.epochs):
-        wrapped.train()
+        training_model.train()
         barrier(world)
         epoch_start = time.perf_counter()
-        for ids in global_batches(len(y_train), args.global_batch, world, rank, args.seed + epoch):
+        for batch_indices in global_batches(len(y_train), args.global_batch, world, rank, args.seed + epoch):
             optimizer.zero_grad(set_to_none=True)
-            loss = loss_fn(wrapped(x_train[ids]).squeeze(1), targets[ids])
+            predictions = training_model(x_train[batch_indices]).squeeze(1)
+            loss = loss_fn(predictions, targets[batch_indices])
             loss.backward()
             optimizer.step()
         train_seconds += reduce_max(time.perf_counter() - epoch_start, world)

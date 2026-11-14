@@ -15,8 +15,10 @@
 
 | Պանակ | Նպատակ |
 |---|---|
-| `src/` | Հատկանիշների պատրաստում, նեյրոնային ցանցի ուսուցում և կանխատեսում |
-| `tools/` | Տվյալների ներբեռնում, մաքրում, ստուգում և Azure-ի գործարկում |
+| `src/data.py` | Տվյալների բաժանում և հատկանիշների թվային ներկայացում |
+| `src/train.py` | Ցանցի կառուցում, ուսուցում, DDP և գնահատում |
+| `src/predict.py` | Պահպանված մոդելով նոր գնի կանխատեսում |
+| `tools/` | Տվյալների ներբեռնում, մաքրում և ստուգում |
 | `azure/` | Հաշվարկային մեքենաների, միջավայրի և փորձերի կարգավորումներ |
 | `tests/` | Ծրագրային ստուգումներ |
 | `reports/` | Տվյալների պատրաստման պահպանված արդյունքներ |
@@ -57,15 +59,45 @@ python -m src.predict --model-dir runs/baseline --input examples/artworks.csv --
 
 ## Azure-ի գործարկում
 
-Պահանջվում է մուտք գործող Azure CLI՝ Machine Learning-ի `ml` ընդլայնմամբ և ակտիվ բաժանորդագրությամբ։ Հրամանները ստեղծում ու օգտագործում են վճարովի ամպային ռեսուրսներ։
+Azure-ի գործողությունները կատարվում են պաշտոնական CLI հրամաններով։ Պահանջվում է ակտիվ բաժանորդագրություն և տեղադրված `ml` ընդլայնում։ Հրամանները ստեղծում ու օգտագործում են վճարովի ամպային ռեսուրսներ։
+
+### Միջավայրի պատրաստում
+
+Նոր միջավայրում պետք է պատրաստել `rg-art-coursework` ռեսուրսների խումբը և `ml-art-coursework` աշխատանքային միջավայրը։ Նախապես Azure Portal-ում ստուգել North Europe-ի հասանելիությունը և երկու `Standard_DS2_v2` մեքենայի համար անհրաժեշտ առնվազն չորս ազատ պրոցեսորային միջուկի սահմանը։
 
 ```bash
 az login
-bash tools/setup_azure.sh --region northeurope
-python tools/submit.py smoke --wait
+az extension add --name ml
+az group create --name rg-art-coursework --location northeurope
+az ml workspace create --file azure/workspace.yaml -g rg-art-coursework
+az ml compute create --file azure/compute.yaml -g rg-art-coursework -w ml-art-coursework
+az ml environment create --file azure/environment.yaml -g rg-art-coursework -w ml-art-coursework
+az ml data create --file azure/data.yaml -g rg-art-coursework -w ml-art-coursework
 ```
 
-Կարգավորման ծրագիրը գրանցում է տվյալները և միջավայրը, իսկ նախնական գործարկումը ստուգում է ուսուցումը երկու շրջանով։ Հաշվարկային խմբի սահմաններն են 0–2 հանգույց։ Մեկ և երկու մեքենայով ուսուցման նկարագրությունները `azure/jobs/baseline.yaml` և `azure/jobs/ddp.yaml` ֆայլերում են։
+Այս հրամանները նախատեսված են նոր ռեսուրսների պատրաստման համար։ Արդեն կարգավորված միջավայրում օգտագործվում են ուսուցման գործարկման հրամանները։ Հաշվարկային խմբի սահմաններն են 0–2 հանգույց։
+
+### Ուսուցման գործարկում
+
+Կոդի փոփոխությունները պահել Git commit-ով, այնուհետև կատարել նախնական երկու շրջանով ուսուցումը։ `--set` դաշտում փոխանցվում է գործարկվող կոդի տարբերակը։
+
+```bash
+az ml job create --file azure/jobs/smoke.yaml -g rg-art-coursework -w ml-art-coursework --set environment_variables.COURSEWORK_GIT_COMMIT="$(git rev-parse HEAD)" --stream
+```
+
+Մեկ մեքենայի համար `--file`-ում ընտրել `azure/jobs/baseline.yaml`, երկու մեքենայի համար՝ `azure/jobs/ddp.yaml`։ Կրկնությունների համար նույն հրամանին ավելացնել `inputs.seed=42`, `inputs.seed=43` կամ `inputs.seed=44`՝ `--set`-ի հաջորդ արժեքով։
+
+Պարամետրերի որոնումը գործարկվում է առանձին հրամանով։
+
+```bash
+az ml job create --file azure/jobs/sweep.yaml -g rg-art-coursework -w ml-art-coursework --set trial.environment_variables.COURSEWORK_GIT_COMMIT="$(git rev-parse HEAD)" --stream
+```
+
+Գործարկման կարգավորումները, չափումները և մոդելի ֆայլերը հասանելի են Azure Machine Learning Studio-ի Jobs բաժնում։ Ավարտված գործարկման կարգավիճակը կարելի է ստուգել նաև CLI-ով։ `JOB_NAME`-ի տեղում գրել գործարկման իրական անունը։
+
+```bash
+az ml job show --name JOB_NAME -g rg-art-coursework -w ml-art-coursework --query status -o tsv
+```
 
 ## Ծրագրային ստուգումներ
 
