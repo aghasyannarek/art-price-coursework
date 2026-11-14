@@ -1,4 +1,5 @@
 """Runtime checks used in CI with CPU PyTorch installed."""
+import csv
 import importlib.util
 import json
 import os
@@ -67,7 +68,6 @@ class TrainingTests(unittest.TestCase):
             subprocess.run([sys.executable, "-m", "src.predict", "--model-dir", str(sqrt_run),
                             "--input", str(source), "--output", str(root / "sqrt-predictions.csv")],
                            cwd=ROOT, check=True, timeout=30)
-            import csv
             from src.data import transform
             from src.train import model_for
             with source.open() as f:

@@ -10,6 +10,7 @@
 - [Ներկայացման սլայդներ](presentation/coursework-hy.pptx)
 - [Աղբյուրներ](REFERENCES.md)
 - [Տվյալների պատրաստման արդյունքներ](reports/data-review.md)
+- [Կանխատեսման բարելավման փորձերը](reports/model-improvement.md)
 
 ## Ծրագրի կառուցվածքը
 
@@ -57,9 +58,26 @@ python -m src.predict --model-dir runs/baseline --input examples/artworks.csv --
 
 Մուտքային օրինակը պարունակում է ստեղծման տարին, մակերեսը, հեղինակը, տեխնիկան, ստորագրության տվյալն ու վիճակը։ Մակերեսի միավորը սմ² է, կանխատեսման միավորը՝ EUR։ Օրինակը կազմված է հաշվարկը ցուցադրելու համար։
 
+### Բարելավված մոդելը
+
+Տեղային փորձերում ավելացվել են հեղինակի նախորդ վաճառքների միջին գնի և քանակի երկու հատկանիշներ։ Գնի ուսուցման թիրախը փոխակերպվել է քառակուսի արմատով։ Նոր մուտքն ունի 412 արժեք, իսկ ցանցի երկու թաքնված շերտերը՝ 64-ական միավոր։ 6,236 փորձարկման գրառումներում MAE-ն նվազել է 101.08-ից մինչև 94.92 EUR, RMSE-ն՝ 251.45-ից մինչև 242.34 EUR։ [Փորձերի պայմաններն ու սահմանափակումները](reports/model-improvement.md)
+
+Տվյալների նոր տարբերակի և մոդելի պատրաստումը
+
+```bash
+python tools/prepare.py --input data/raw/artworks-v2.csv --output data/prepared/artworks-v4 --currency EUR --seed 42 --kind real --artist-prior 5
+python -m tools.check_prepared --prepared data/prepared/artworks-v4 --output /tmp/preparation-checks-v4.json
+python -m src.train --data data/prepared/artworks-v4 --output runs/artist-reference-model --epochs 40 --global-batch 128 --width 64 --learning-rate 0.001 --weight-decay 0.0001 --threads 2 --seed 42 --target-transform sqrt --evaluate-test --no-mlflow
+python -m src.predict --model-dir runs/artist-reference-model --input examples/artworks.csv --output /tmp/artwork-predictions-v4.csv
+```
+
+Տեղային համեմատության ֆայլը `runs/predictions/model-comparison.csv` է։ Այն պարունակում է իրական գինը, նախորդ և նոր կանխատեսումները, ինչպես նաև երկու սխալները։ Տեղային գործարկումների պանակում պահվում են նաև մոդելի ֆայլերն ու ուսուցման չափումները։
+
 ## Azure-ի գործարկում
 
 Azure-ի գործողությունները կատարվում են պաշտոնական CLI հրամաններով։ Պահանջվում է ակտիվ բաժանորդագրություն և տեղադրված `ml` ընդլայնում։ Հրամանները ստեղծում ու օգտագործում են վճարովի ամպային ռեսուրսներ։
+
+Ստորև բերված Azure կարգավորումները վերաբերում են 410 մուտքով ելակետային փորձերին։ 412 մուտքով բարելավման փորձերը կատարվել են տեղային համակարգչով։
 
 ### Միջավայրի պատրաստում
 

@@ -21,3 +21,5 @@
 9. PyTorch 2.9. *Linear*, *ReLU*, *MSELoss*։ [Linear](https://docs.pytorch.org/docs/2.9/generated/torch.nn.Linear.html), [ReLU](https://docs.pytorch.org/docs/2.9/generated/torch.nn.ReLU.html), [MSELoss](https://docs.pytorch.org/docs/2.9/generated/torch.nn.MSELoss.html)
 
 10. PyTorch 2.9. *AdamW*։ [Մեթոդի նկարագրություն](https://docs.pytorch.org/docs/2.9/generated/torch.optim.AdamW.html)
+
+11. scikit-learn. *TargetEncoder*։ Թիրախով կոդավորման, միջինների հարթեցման և ուսուցման օրինակների տարանջատման նկարագրություն։ Նախագծում կիրառվել է նույն գործի ամբողջ խումբը բացառող սեփական հաշվարկ։ [Մեթոդի նկարագրություն](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.TargetEncoder.html)

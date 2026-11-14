@@ -144,7 +144,8 @@
       "mae": 100.81209548483203,
       "rmse": 261.67441151350044,
       "count": 6236
-    }
+    },
+    "adoption": "Rejected after the test RMSE increased"
   },
   "followup_candidate_results": [
     {
@@ -205,18 +206,79 @@
     }
   ],
   "selected_followup": {
-    "name": "artist-reference-5-sqrt",
-    "strength": 5,
-    "target": "sqrt",
-    "input_features": 412,
-    "learning_rate": 0.001,
-    "best_validation": {
+    "selected_utc": "2026-11-14T15:06:14.994223+00:00",
+    "criterion": "Minimum validation RMSE among four artist-reference candidates; test targets excluded from training and hyperparameter selection",
+    "execution_environment": "local CPU",
+    "config": {
+      "epochs": 40,
+      "global_batch": 128,
+      "width": 64,
+      "learning_rate": 0.001,
+      "weight_decay": 0.0001,
+      "seed": 42,
+      "threads": 2,
+      "target_transform": "sqrt"
+    },
+    "validation": {
       "epoch": 29,
       "mae": 106.27673415299918,
       "rmse": 307.78338730925964,
       "count": 6255
     },
-    "seconds": 12.649028749001445
+    "model_sha256": "4791b46b9f04190f5e11eb350c32d796135260da17551716b50f0b57576fdc3c",
+    "dataset_sha256": "b7d4a37660972e1ea7ee606de979dddfbf42bb3bd32ad865305cfe48bf32cc36",
+    "git_commit": "918b7f14d219fb75bd2f8dc7ee2e37f8bf02cfda",
+    "source_sha256": {
+      "src/data.py": "9b33fdcef0101606ec980461cb142fcda7d9e87e45f00f20a049ca7118254830",
+      "src/train.py": "3d4c1f9cb115daa63ea5c08833495c8f2bc29047775b85a22918c8dbfbf2251c",
+      "src/predict.py": "0f25338efaa707b6ad00895a0a4b5906ab20210412244790c6d2fca34103718b"
+    },
+    "split_sha256": "62d723a349dfab4977034054d24ca50cdb7037ead9bb3a1d3e81aff1d508f31e",
+    "software_tests_passed": 18,
+    "name": "artist-reference-5-sqrt",
+    "artist_prior": 5,
+    "max_categories": 128,
+    "input_features": 412,
+    "parameter_count": 30657
   },
-  "followup_selection_criterion": "Minimum validation RMSE among four artist-reference candidates; test targets excluded from training and hyperparameter selection"
+  "followup_selection_criterion": "Minimum validation RMSE among four artist-reference candidates; test targets excluded from training and hyperparameter selection",
+  "final_test_comparison": {
+    "original": {
+      "mae": 101.07733096510701,
+      "rmse": 251.44978202194434,
+      "count": 6236
+    },
+    "improved": {
+      "mae": 94.91816236190864,
+      "rmse": 242.33510576982383,
+      "count": 6236
+    },
+    "fraction_of_records_with_smaller_absolute_error": 0.545060936497755,
+    "median_absolute_error_original": 45.75346565044896,
+    "median_absolute_error_improved": 40.980592885046576
+  },
+  "example_lot_43368205": {
+    "actual_eur": 1815.0,
+    "original_prediction_eur": 115.94681126219773,
+    "improved_prediction_eur": 82.42784697358871
+  },
+  "independent_batched_evaluation": {
+    "mae": 94.91816236190864,
+    "rmse": 242.33510576982383,
+    "count": 6236
+  },
+  "software_verification": {
+    "unit_tests_passed": 18,
+    "sqrt_with_artist_reference_single_and_two_local_processes_match": true,
+    "previous_saved_model_predictions_match_exactly": true,
+    "independent_batched_test_metrics_match_prediction_csv": true
+  },
+  "preparation_checks": {
+    "distinct_lot_ids": 42246,
+    "artwork_groups_disjoint": true,
+    "shared_image_ids_disjoint": true,
+    "prepared_checksums_match": true,
+    "features_fitted_on_train_only": true,
+    "repository_md5_matches": true
+  }
 }
