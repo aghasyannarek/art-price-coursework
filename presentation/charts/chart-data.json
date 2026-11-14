@@ -1,0 +1,131 @@
+{
+  "metrics": {
+    "count": 6236,
+    "mae_eur": 94.91816236190864,
+    "rmse_eur": 242.33510576982383,
+    "median_absolute_error_eur": 40.980592885046576,
+    "within_50_eur_percent": 57.424631173829376,
+    "within_100_eur_percent": 78.75240538806928,
+    "original_mae_eur": 101.07733096510701,
+    "original_rmse_eur": 251.44978202194434
+  },
+  "examples": [
+    {
+      "lot_id": "71988195",
+      "artwork_id": "8dcc49190682e60ba3797e9a5e9076b4b33ced80b1fdc34812938363888a2128",
+      "inputs": {
+        "artwork_id": "8dcc49190682e60ba3797e9a5e9076b4b33ced80b1fdc34812938363888a2128",
+        "year": "",
+        "area": "2916.0",
+        "artist": "roland topor",
+        "technique": "lithograph",
+        "signature": "hand signed",
+        "condition": ""
+      },
+      "actual_eur": 87.0,
+      "predicted_eur": 85.96832963520207,
+      "original_prediction_eur": 59.634620651847506,
+      "absolute_error_eur": 1.0316703647979324,
+      "display_role": "Մոտ կանխատեսում",
+      "selection_rule": "near_median_price_and_error_at_most_5"
+    },
+    {
+      "lot_id": "72683721",
+      "artwork_id": "33267f50c1ee36fc4fc49666c1c36b508980acac17b321a807bb9f86ae5e9092",
+      "inputs": {
+        "artwork_id": "33267f50c1ee36fc4fc49666c1c36b508980acac17b321a807bb9f86ae5e9092",
+        "year": "1981",
+        "area": "3120.0",
+        "artist": "jef verheyen",
+        "technique": "lithograph",
+        "signature": "hand signed",
+        "condition": "excellent condition"
+      },
+      "actual_eur": 100.0,
+      "predicted_eur": 140.97984064173943,
+      "original_prediction_eur": 87.99729500826855,
+      "absolute_error_eur": 40.97984064173943,
+      "display_role": "Մեդիանին մոտ բացարձակ սխալ",
+      "selection_rule": "nearest_median_error_with_price_100_to_300"
+    },
+    {
+      "lot_id": "59795855",
+      "artwork_id": "60955f26b5943b62f81a8bd0d961ccd58fcab22c11418c03fb16c3922c49a183",
+      "inputs": {
+        "artwork_id": "60955f26b5943b62f81a8bd0d961ccd58fcab22c11418c03fb16c3922c49a183",
+        "year": "1974",
+        "area": "2128.0",
+        "artist": "zao wou ki",
+        "technique": "etching",
+        "signature": "hand signed",
+        "condition": ""
+      },
+      "actual_eur": 1611.0,
+      "predicted_eur": 1753.6801615209697,
+      "original_prediction_eur": 80.62603331117262,
+      "absolute_error_eur": 142.6801615209697,
+      "display_role": "Թանկ լոտի օրինակ",
+      "selection_rule": "illustrative_named_lot_59795855"
+    },
+    {
+      "lot_id": "60478763",
+      "artwork_id": "94d1f4443b000e59b7c5645ff76690b667e0d8354a64e9c5b92a9d7eac288c65",
+      "inputs": {
+        "artwork_id": "94d1f4443b000e59b7c5645ff76690b667e0d8354a64e9c5b92a9d7eac288c65",
+        "year": "",
+        "area": "2520.0",
+        "artist": "pablo picasso",
+        "technique": "linocut",
+        "signature": "hand signed",
+        "condition": "good condition"
+      },
+      "actual_eur": 1000.0,
+      "predicted_eur": 5630.468027813754,
+      "original_prediction_eur": 1798.845701317142,
+      "absolute_error_eur": 4630.468027813754,
+      "display_role": "Մեծ սխալի օրինակ",
+      "selection_rule": "illustrative_named_lot_60478763"
+    }
+  ],
+  "checkpoint_sha256": "4791b46b9f04190f5e11eb350c32d796135260da17551716b50f0b57576fdc3c",
+  "dataset_manifest_sha256": "b7d4a37660972e1ea7ee606de979dddfbf42bb3bd32ad865305cfe48bf32cc36",
+  "checkpoint_target_transform": "sqrt",
+  "full_precision_predictions_recomputed": true,
+  "all_test_inputs_match_prepared_tensors": true,
+  "scatter_zoom_visible_points": 6099,
+  "scatter_zoom_outside_points": 137,
+  "error_band_edges_eur": [
+    0,
+    25,
+    50,
+    100,
+    250,
+    500,
+    "infinity"
+  ],
+  "error_band_counts": [
+    2011,
+    1570,
+    1330,
+    872,
+    267,
+    186
+  ],
+  "error_band_shares_percent": [
+    32.2482360487492,
+    25.17639512508018,
+    21.3277742142399,
+    13.983322642719692,
+    4.281590763309814,
+    2.9826812059012187
+  ],
+  "azure_speedup": 0.38262963745893974,
+  "sources": {
+    "model": "runs/artist-reference-model",
+    "data": "data/prepared/artworks-v4",
+    "original_predictions": "runs/predictions/test-values.csv",
+    "input_metadata": "runs/predictions/test-input.csv",
+    "report": "reports/model-improvement.json"
+  },
+  "caveat": "Exploratory local improvement after earlier inspection of the same test set. Illustrative examples are not a random sample."
+}

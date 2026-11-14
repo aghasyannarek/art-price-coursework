@@ -1,0 +1,5 @@
+lot_id,artist,year,area_cm2,technique,actual_eur,predicted_eur,absolute_error_eur
+71988195,roland topor,,2916.0,lithograph,87.00,85.97,1.03
+72683721,jef verheyen,1981,3120.0,lithograph,100.00,140.98,40.98
+59795855,zao wou ki,1974,2128.0,etching,1611.00,1753.68,142.68
+60478763,pablo picasso,,2520.0,linocut,1000.00,5630.47,4630.47
