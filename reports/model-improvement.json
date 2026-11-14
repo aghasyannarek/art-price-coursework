@@ -280,5 +280,17 @@
     "prepared_checksums_match": true,
     "features_fitted_on_train_only": true,
     "repository_md5_matches": true
+  },
+  "repository_source_versions": {
+    "first_stage_base": {
+      "recorded_commit": "89607bc3fe07453f9c8bd34dfa543c68dc57f9d9",
+      "repository_commit": "fa0a588af8d342462e68dc315de52eaccd0e5b3d",
+      "committed_source_files_unchanged": true
+    },
+    "selected_followup": {
+      "recorded_commit": "918b7f14d219fb75bd2f8dc7ee2e37f8bf02cfda",
+      "repository_commit": "4290462f946dd3d5ed79c0ebabd1b1b74e9950e3",
+      "committed_source_files_unchanged": true
+    }
   }
 }

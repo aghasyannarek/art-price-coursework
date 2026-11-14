@@ -15,3 +15,13 @@ downloads/
 *.pt
 *.npz
 .DS_Store
+
+# Local presentation preparation
+presentation/private/
+presentation/speaker-notes-hy.md
+presentation/speaking-script-hy.md
+presentation/visual-walkthrough.md
+presentation/charts/*.png
+reports/source-versions.json
+.~lock.*#
+~$*
