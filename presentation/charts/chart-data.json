@@ -1,4 +1,5 @@
 {
+  "author": "Նարեկ Աղասյան",
   "metrics": {
     "count": 6236,
     "mae_eur": 94.91816236190864,
@@ -127,5 +128,5 @@
     "input_metadata": "runs/predictions/test-input.csv",
     "report": "reports/model-improvement.json"
   },
-  "caveat": "Exploratory local improvement after earlier inspection of the same test set. Illustrative examples are not a random sample."
+  "caveat": "Բարելավումը կատարել եմ տեղային համակարգչով՝ նախորդ փորձարկման արդյունքներն ուսումնասիրելուց հետո։ Ներկայացված օրինակներն ընտրել եմ ցուցադրության համար։ Ընտրությունը պատահական չէ։"
 }

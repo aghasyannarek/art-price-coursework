@@ -1,7 +1,4 @@
-"""Export presentation figures from saved checkpoints; no training or Azure calls.
-
-Uses the checkpoint's target transform, independently of local edits to predict.py.
-"""
+"""Build coursework figures from saved model weights and recorded Azure timings."""
 import argparse
 import csv
 import hashlib
@@ -43,7 +40,7 @@ def style_axis(ax, axis='y'):
 
 def finish(fig, path, note):
     fig.text(.075, .035, note, fontsize=10, color=GREY, va='bottom')
-    fig.savefig(path, dpi=180, facecolor='white')
+    fig.savefig(path, dpi=180, facecolor='white', metadata={'Author': 'Նարեկ Աղասյան'})
     plt.close(fig)
 
 
@@ -101,18 +98,18 @@ def build(root=ROOT, scaling_path=None):
                          'text.color': DARK, 'axes.labelcolor': DARK, 'axes.edgecolor': GREY,
                          'xtick.color': DARK, 'ytick.color': DARK, 'figure.facecolor': 'white'})
     euro = FuncFormatter(lambda value, _: f'{value:,.0f}')
-    common_note = 'Տեղային բարելավված մոդել · 6,236 փորձարկման գրառում · նույն test-ի հետազոտական վերաօգտագործում'
+    common_note = 'Տեղային բարելավված մոդել · 6,236 փորձարկման գրառում · նույն փորձարկման տվյալներով հետազոտական համեմատություն'
 
     # 1. Full-range scatter and an explicitly labelled zoom; no sampled points.
     fig, axes = plt.subplots(1, 2, figsize=(12.8, 7.2), gridspec_kw={'wspace': .27})
-    fig.suptitle('Իրական գինը և մոդելի կանխատեսումը', x=.075, ha='left', fontsize=23, y=.95)
+    fig.suptitle('Վաճառքի գինը և մոդելի կանխատեսումը', x=.075, ha='left', fontsize=23, y=.95)
     fig.text(.075, .855, 'Յուրաքանչյուր կետը մեկ աճուրդային գրառում է։ Կտրտված գիծը ճշգրիտ կանխատեսումն է։', fontsize=12, color=GREY)
     bound = float(np.ceil(max(actual.max(), predicted.max()) / 1000) * 1000)
     inside = int(np.sum((actual <= 1000) & (predicted <= 1000)))
     for ax, top, label in zip(axes, [bound, 1000], ['Ամբողջ գնային միջակայքը', 'Խոշորացում՝ մինչև 1,000 EUR']):
         ax.scatter(actual, predicted, color=BLUE, alpha=.22, s=11, linewidth=0, rasterized=True)
         ax.plot([0, top], [0, top], '--', color=DARK, linewidth=1.2)
-        ax.set(xlim=(0, top), ylim=(0, top), xlabel='Իրական գին, EUR', ylabel='Կանխատեսված գին, EUR', title=label)
+        ax.set(xlim=(0, top), ylim=(0, top), xlabel='Վաճառքի գին, EUR', ylabel='Կանխատեսված գին, EUR', title=label)
         ax.xaxis.set_major_formatter(euro); ax.yaxis.set_major_formatter(euro)
         style_axis(ax, 'both')
     fig.subplots_adjust(left=.075, right=.97, top=.76, bottom=.22)
@@ -136,7 +133,7 @@ def build(root=ROOT, scaling_path=None):
         a, p = float(actual[idx]), float(predicted[idx])
         bars = ax.barh([1, 0], [a, p], color=[GREY, BLUE], height=.55)
         bars[1].set_hatch('//')
-        ax.set_yticks([1, 0], ['Իրական', 'Մոդել'])
+        ax.set_yticks([1, 0], ['Վաճառք', 'Մոդել'])
         ax.set_xlim(0, max(a, p)*1.36)
         ax.set_ylim(-.65, 1.65)
         for y, value in zip([1, 0], [a, p]):
@@ -152,7 +149,7 @@ def build(root=ROOT, scaling_path=None):
                          'display_role': title, 'selection_rule': rule})
     fig.subplots_adjust(left=.115, right=.97, top=.80, bottom=.24, wspace=.35, hspace=1.18)
     finish(fig, out / '02-example-predictions.png',
-           'Ցուցադրական օրինակներ, ոչ պատահական ընտրանք։ Յուրաքանչյուր վահանակն ունի իր սանդղակը։\nՄոդելի բոլոր 6,236 օրինակների գնահատումը ներկայացված է հաջորդ գծապատկերում։')
+           'Ցուցադրական օրինակներ, ոչ պատահական ընտրանք։ Յուրաքանչյուր վահանակն ունի իր սանդղակը։\nՕրինակները վերցրել եմ 6,236 գրառում պարունակող փորձարկման հավաքածուից։')
 
     # 3. Disjoint, labelled error bands; bar heights are shares, not histogram density.
     edges = [0, 25, 50, 100, 250, 500, np.inf]
@@ -171,7 +168,7 @@ def build(root=ROOT, scaling_path=None):
     style_axis(ax)
     fig.subplots_adjust(left=.09, right=.97, top=.76, bottom=.23)
     finish(fig, out / '03-error-distribution.png',
-           f'{common_note}\nՍրանք սխալի չափերով խմբեր են․ խմբերի լայնությունները տարբեր են։ Ոչ թե «ճշտության տոկոս»։')
+           f'{common_note}\nՍյուները ցույց են տալիս տարբեր չափի բացարձակ սխալներով գրառումների բաժինները։')
 
     # 4. Same test records, original versus improved; no unmeasured uncertainty bars.
     fig, ax = plt.subplots(figsize=(12.8, 7.2))
@@ -189,7 +186,7 @@ def build(root=ROOT, scaling_path=None):
     ax.legend(frameon=False, loc='upper left', fontsize=13); style_axis(ax)
     fig.subplots_adjust(left=.09, right=.97, top=.82, bottom=.24)
     finish(fig, out / '04-model-comparison.png',
-           'Նույն 6,236 test գրառումները։ Բարելավված մոդելի ուսուցումը կատարվել է տեղային CPU-ով։\nՆախորդ test-ի ուսումնասիրությունից հետո կատարված զարգացում․ նոր անկախ holdout չէ։')
+           'Երկու մոդելը համեմատել եմ նույն 6,236 փորձարկման գրառումներով։ Բարելավումը կատարել եմ տեղային CPU-ով։\nՀետազոտական գնահատում՝ նախորդ փորձարկման արդյունքներն ուսումնասիրելուց հետո։')
 
     # 5. Separate controlled Azure experiment: recompute mean/sample SD from six raw runs.
     if scaling_path is not None:
@@ -209,14 +206,14 @@ def build(root=ROOT, scaling_path=None):
             ax.scatter(np.linspace(i-.05, i+.05, 3), observations, color=DARK, zorder=4, s=25)
             ax.text(i, means[i]+sd[i]+3, f'{means[i]:.2f} ± {sd[i]:.2f} վրկ', ha='center', fontsize=16)
         ax.set_xticks([0, 1], ['1 մեքենա', '2 մեքենա · DDP'])
-        ax.set(ylabel='Ուսուցման optimization ժամանակ, վրկ', ylim=(0, 88)); style_axis(ax)
+        ax.set(ylabel='Ուսուցման հաշվարկային ժամանակ, վրկ', ylim=(0, 88)); style_axis(ax)
         fig.subplots_adjust(left=.09, right=.97, top=.76, bottom=.23)
         finish(fig, out / '05-azure-training-time.png',
-               'Սկզբնական 410-մուտքով Azure մոդել · 30 շրջան · 3 նույնական seed զույգ\nՄիջին ± sample SD, ոչ confidence interval։ Queue/startup/upload-ը ներառված չեն։')
+               'Ելակետային 410 մուտքով Azure մոդել · 30 շրջան · 3 զույգ կրկնություն\nՄիջին ± ընտրանքային ստանդարտ շեղում։ Մեկնարկը, հերթն ու ֆայլերի փոխանցումը ներառված չեն։')
         write_json(out / 'azure-scaling-source.json', scaling)
     else:
         speedup = None
-    result = {'metrics': metrics, 'examples': examples, 'checkpoint_sha256': selected['model_sha256'],
+    result = {'author': 'Նարեկ Աղասյան', 'metrics': metrics, 'examples': examples, 'checkpoint_sha256': selected['model_sha256'],
               'dataset_manifest_sha256': selected['dataset_sha256'], 'checkpoint_target_transform': c['target_transform'],
               'full_precision_predictions_recomputed': True, 'all_test_inputs_match_prepared_tensors': True,
               'scatter_zoom_visible_points': inside, 'scatter_zoom_outside_points': len(actual)-inside,
@@ -226,7 +223,7 @@ def build(root=ROOT, scaling_path=None):
               'sources': {'model': 'runs/artist-reference-model', 'data': 'data/prepared/artworks-v4',
                           'original_predictions': 'runs/predictions/test-values.csv',
                           'input_metadata': 'runs/predictions/test-input.csv', 'report': 'reports/model-improvement.json'},
-              'caveat': 'Exploratory local improvement after earlier inspection of the same test set. Illustrative examples are not a random sample.'}
+              'caveat': 'Բարելավումը կատարել եմ տեղային համակարգչով՝ նախորդ փորձարկման արդյունքներն ուսումնասիրելուց հետո։ Ներկայացված օրինակներն ընտրել եմ ցուցադրության համար։ Ընտրությունը պատահական չէ։'}
     write_json(out / 'chart-data.json', result)
     (out / 'examples.csv').write_text('lot_id,artist,year,area_cm2,technique,actual_eur,predicted_eur,absolute_error_eur\n', encoding='utf-8')
     with (out / 'examples.csv').open('a', newline='', encoding='utf-8') as stream:

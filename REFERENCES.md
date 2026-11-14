@@ -1,8 +1,10 @@
 # Աղբյուրներ
 
-Փաստաթղթի համարակալված հղումները վերաբերում են այս ցանկին։
+**Հեղինակ՝ Նարեկ Աղասյան**
 
-1. Microsoft. *Distributed GPU training guide, SDK v2*։ Այս նախագծում բաշխման սկզբունքը կիրառվել է CPU մեքենաների վրա։ [Ուղեցույց](https://learn.microsoft.com/en-us/azure/machine-learning/how-to-train-distributed-gpu?view=azureml-api-2)
+Աշխատանքի տվյալները, մեթոդներն ու կիրառված գործիքները ուսումնասիրել եմ ստորև նշված աղբյուրներով։ Կուրսային տեքստի համարակալված հղումները վերաբերում են այս ցանկին։
+
+1. Microsoft. *Distributed GPU training guide, SDK v2*։ Բաշխման այս սկզբունքը նախագծում կիրառել եմ CPU մեքենաների վրա։ [Ուղեցույց](https://learn.microsoft.com/en-us/azure/machine-learning/how-to-train-distributed-gpu?view=azureml-api-2)
 
 2. PyTorch. *Getting Started with Distributed Data Parallel*։ [DDP ուղեցույց](https://docs.pytorch.org/tutorials/intermediate/ddp_tutorial.html)
 
@@ -22,4 +24,4 @@
 
 10. PyTorch 2.9. *AdamW*։ [Մեթոդի նկարագրություն](https://docs.pytorch.org/docs/2.9/generated/torch.optim.AdamW.html)
 
-11. scikit-learn. *TargetEncoder*։ Թիրախով կոդավորման, միջինների հարթեցման և ուսուցման օրինակների տարանջատման նկարագրություն։ Նախագծում կիրառվել է նույն գործի ամբողջ խումբը բացառող սեփական հաշվարկ։ [Մեթոդի նկարագրություն](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.TargetEncoder.html)
+11. scikit-learn. *TargetEncoder*։ Թիրախով կոդավորման, միջինների հարթեցման և ուսուցման օրինակների տարանջատման նկարագրություն։ Նախագծում իրականացրել եմ նույն գործի ամբողջ խումբը բացառող հաշվարկ։ [Մեթոդի նկարագրություն](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.TargetEncoder.html)
