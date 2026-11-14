@@ -1,0 +1,6 @@
+$schema: https://azuremlschemas.azureedge.net/latest/data.schema.json
+name: art-prices
+version: 2
+type: uri_folder
+path: ../data/prepared/artworks-v2
+description: Reviewed EUR print-auction lots, bounded area proxy, grouped fixed split and train-fitted features.

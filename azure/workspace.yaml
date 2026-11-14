@@ -1,0 +1,8 @@
+$schema: https://azuremlschemas.azureedge.net/latest/workspace.schema.json
+name: ml-art-coursework
+location: northeurope
+display_name: Artwork price coursework
+description: Reproducible CPU training and DDP scaling experiments for artwork auction prices.
+tags:
+  project: azure-art-price-coursework
+  purpose: coursework

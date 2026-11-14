@@ -1,0 +1,42 @@
+$schema: https://azuremlschemas.azureedge.net/latest/sweepJob.schema.json
+type: sweep
+display_name: art-price-random-search
+experiment_name: art-price-tuning
+compute: azureml:art-cpu
+sampling_algorithm:
+  type: random
+  seed: 42
+search_space:
+  learning_rate:
+    type: choice
+    values: [0.0003, 0.001, 0.003]
+  width:
+    type: choice
+    values: [64, 128, 256]
+  weight_decay:
+    type: choice
+    values: [0.0, 0.0001, 0.001]
+objective:
+  goal: minimize
+  primary_metric: validation_rmse
+inputs:
+  data:
+    type: uri_folder
+    path: azureml:art-prices:2
+    mode: download
+limits:
+  max_total_trials: 6
+  max_concurrent_trials: 2
+  timeout: 3600
+  trial_timeout: 900
+trial:
+  code: ../../
+  environment: azureml:art-price-cpu:1
+  resources:
+    instance_count: 1
+  command: >-
+    python -m src.train --data ${{inputs.data}} --output outputs --seed 42
+    --epochs 30 --global-batch 128 --threads 2
+    --learning-rate ${{search_space.learning_rate}}
+    --width ${{search_space.width}}
+    --weight-decay ${{search_space.weight_decay}}

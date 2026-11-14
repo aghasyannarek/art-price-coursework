@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "dataset_kind": "real",
+  "currency": "EUR",
+  "source_sha256": "2dba4a24a7440a2a51bc19eae4de783799b6b13e33a96e10e0c99d3963d0616e",
+  "split_seed": 42,
+  "rows": 42246,
+  "groups": 23525,
+  "counts": {
+    "train": 29755,
+    "validation": 6255,
+    "test": 6236
+  },
+  "files": {
+    "features.json": "ddf343ba1c5d9b95dd773cc05440128b087a9ce6769b6f5e1b2f213c07f06e6f",
+    "splits.json": "62d723a349dfab4977034054d24ca50cdb7037ead9bb3a1d3e81aff1d508f31e",
+    "test.npz": "b9474ae31028128b8334d76e4846c1c973b91b22f239db2473afe3f9ce5e4559",
+    "train.npz": "d4d1a3a6cf5fb2c304be5a5381d587cb2b27f6287e3b98b5bd6d77d23390b834",
+    "validation.npz": "75215a638c81989125e4f27d77e5187971963e90ff7022f6c9f402ad622e35b1"
+  }
+}

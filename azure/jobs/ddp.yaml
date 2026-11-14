@@ -1,0 +1,26 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: art-price-two-nodes
+experiment_name: art-price-scaling
+code: ../../
+compute: azureml:art-cpu
+environment: azureml:art-price-cpu:1
+inputs:
+  data:
+    type: uri_folder
+    path: azureml:art-prices:2
+    mode: download
+  seed: 42
+  epochs: 30
+command: >-
+  python -m src.train --data ${{inputs.data}} --output outputs
+  --seed ${{inputs.seed}} --epochs ${{inputs.epochs}}
+  --global-batch 128 --width 128 --learning-rate 0.001 --weight-decay 0.0001
+  --threads 2 --evaluate-test
+distribution:
+  type: pytorch
+  process_count_per_instance: 1
+resources:
+  instance_count: 2
+limits:
+  timeout: 1800

@@ -1,0 +1,31 @@
+{
+  "source": "data/raw/results_2024_05_11.xlsx",
+  "worksheet": "Sheet1",
+  "input_rows": 60060,
+  "retained_rows": 42246,
+  "excluded": {
+    "outside_explicit_print_scope": 6136,
+    "missing_identity": 10315,
+    "missing_or_nonpositive_price": 3,
+    "conflicting_price_rows": 674,
+    "duplicate_lot_snapshots": 686
+  },
+  "all_conflicting_price_lots": 378,
+  "eligible_conflicting_price_lots": 334,
+  "retained_unique_lots": 42246,
+  "retained_artwork_groups": 23525,
+  "largest_group_rows": 239,
+  "missing_retained": {
+    "year": 17143,
+    "area": 5916,
+    "signature": 283,
+    "condition": 2755
+  },
+  "grouping": "transitive shared normalized artist/title, canonical Catawiki lot ID, or image ID; generic titles may overgroup; residual aliases may remain",
+  "currency": "EUR",
+  "currency_source": "https://doi.org/10.3390/app142311006",
+  "currency_limit": "dataset publication reports EUR; workbook has no per-row currency column",
+  "area_unit": "cm2 proxy: product of two longest listed axes, with cm/mm/m conversion; outside 10..10000 cm2 is missing; frame dimensions may differ from image dimensions",
+  "area_bounds_source": "https://doi.org/10.3390/app142311006#app1-applsci-14-11006",
+  "year_rule": "plain integer from 1000 through auction year; ambiguous or future values treated as missing"
+}

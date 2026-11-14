@@ -1,0 +1,23 @@
+# Աղբյուրներ
+
+Փաստաթղթի համարակալված հղումները վերաբերում են այս ցանկին։
+
+1. Microsoft. *Distributed GPU training guide, SDK v2*։ Այս նախագծում բաշխման սկզբունքը կիրառվել է CPU մեքենաների վրա։ [Ուղեցույց](https://learn.microsoft.com/en-us/azure/machine-learning/how-to-train-distributed-gpu?view=azureml-api-2)
+
+2. PyTorch. *Getting Started with Distributed Data Parallel*։ [DDP ուղեցույց](https://docs.pytorch.org/tutorials/intermediate/ddp_tutorial.html)
+
+3. Li, S., և համահեղինակներ։ *PyTorch Distributed: Experiences on Accelerating Data Parallel Training*, 2020։ [Հոդված](https://arxiv.org/abs/2006.15704)
+
+4. Microsoft. *Hyperparameter tuning a model, v2*։ [Ուղեցույց](https://learn.microsoft.com/en-us/azure/machine-learning/how-to-tune-hyperparameters?view=azureml-api-2)
+
+5. Bergstra, J., Bengio, Y. *Random Search for Hyper-Parameter Optimization*, JMLR, 2012, 13, էջ 281–305։ [Հոդված](https://www.jmlr.org/papers/v13/bergstra12a.html)
+
+6. Microsoft. *Log metrics, parameters, and files with MLflow*։ [Ուղեցույց](https://learn.microsoft.com/en-us/azure/machine-learning/how-to-log-view-metrics?view=azureml-api-2)
+
+7. Mauer, P. *Art auction result of prints*, RepOD, 2024, տարբերակ 1.0, ODbL 1.0։ [Տվյալների հավաքածու](https://doi.org/10.18150/AEQF8C)
+
+8. Mauer, P., Paszkiel, S. *Tabular Data Models for Predicting Art Auction Results*, Applied Sciences, 2024, 14(23), 11006։ [Հոդված](https://doi.org/10.3390/app142311006)
+
+9. PyTorch 2.9. *Linear*, *ReLU*, *MSELoss*։ [Linear](https://docs.pytorch.org/docs/2.9/generated/torch.nn.Linear.html), [ReLU](https://docs.pytorch.org/docs/2.9/generated/torch.nn.ReLU.html), [MSELoss](https://docs.pytorch.org/docs/2.9/generated/torch.nn.MSELoss.html)
+
+10. PyTorch 2.9. *AdamW*։ [Մեթոդի նկարագրություն](https://docs.pytorch.org/docs/2.9/generated/torch.optim.AdamW.html)

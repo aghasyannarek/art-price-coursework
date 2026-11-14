@@ -1,0 +1,43 @@
+{
+  "prepared_path": "data/prepared/artworks-v2",
+  "normalized_path": "data/raw/artworks-v2.csv",
+  "normalized_source_sha256": "2dba4a24a7440a2a51bc19eae4de783799b6b13e33a96e10e0c99d3963d0616e",
+  "workbook_sha256": "79c600e7b737fd2bc0a32f7a364d27e69a2aa138eb91de243dcc17abcee8e7ee",
+  "split_rows": {
+    "train": 29755,
+    "validation": 6255,
+    "test": 6236
+  },
+  "split_groups": {
+    "train": 16467,
+    "validation": 3529,
+    "test": 3529
+  },
+  "price_quantiles_eur": {
+    "min": 1.0,
+    "p25": 45.0,
+    "median": 89.0,
+    "p75": 174.0,
+    "p95": 603.75,
+    "p99": 1710.0,
+    "max": 35000.0
+  },
+  "area_quantiles_cm2_proxy": {
+    "min": 10.08,
+    "median": 2013.0,
+    "p99": 8463.0,
+    "max": 10000.0
+  },
+  "retained_auction_date_min": "2020-11-04",
+  "retained_auction_date_max": "2024-05-11",
+  "checks": {
+    "distinct_lot_ids": 42246,
+    "artwork_groups_disjoint": true,
+    "shared_image_ids_disjoint": true,
+    "prepared_checksums_match": true,
+    "features_fitted_on_train_only": true,
+    "repository_md5_matches": true
+  },
+  "repository_md5": "0bb522ed30c0e099f1d778abb0df2405",
+  "input_features": 410
+}

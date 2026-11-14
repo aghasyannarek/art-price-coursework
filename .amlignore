@@ -1,0 +1,16 @@
+.git/
+.venv/
+.bootstrap/
+__pycache__/
+data/
+runs/
+downloads/
+mlruns/
+mlflow.db
+docs/
+reports/
+tests/
+.env
+.env.*
+*.pt
+presentation/
