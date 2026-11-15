@@ -14,7 +14,7 @@ import numpy as np
 import torch
 
 from src.data import digest, transform
-from src.train import model_for, price_from_output
+from src.model import model_for, price_from_output
 
 ROOT = Path(__file__).resolve().parents[1]
 BLUE = '#29558C'

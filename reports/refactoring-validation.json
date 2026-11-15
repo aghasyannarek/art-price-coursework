@@ -1,0 +1,364 @@
+{
+  "recorded_at_utc": "2026-11-15T17:46:41.634412+00:00",
+  "git_commit": "f1bffd2ceb1bd7f403405a2d044b02e48dd673b8",
+  "working_tree_contains_uncommitted_refactoring": true,
+  "environment": {
+    "python": "3.11.14",
+    "torch": "2.9.1+cpu",
+    "numpy": "2.2.6",
+    "mlflow": "3.5.0",
+    "python_executable": "/home/aghasyannarek/Projects/azure-art-price-coursework/.venv/bin/python",
+    "note": "Read the existing pinned environment; no packages or requirements were changed."
+  },
+  "checks": {
+    "syntax": {
+      "command": "python -m compileall -q src tests tools",
+      "status": "passed"
+    },
+    "unit_and_integration_suite": {
+      "command": "python -m unittest discover -s tests -v",
+      "tests_run": 42,
+      "passed": 42,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "duration_seconds": 47.134,
+      "log": "/tmp/art-price-pre-push-tests.log"
+    },
+    "diff_whitespace": {
+      "command": "git diff --check",
+      "status": "passed"
+    },
+    "local_mlflow": {
+      "status": "passed",
+      "backend": "temporary local file store",
+      "verified": [
+        "parameters",
+        "validation metric steps",
+        "final metrics",
+        "six coursework artifacts",
+        "FINISHED status"
+      ]
+    },
+    "distributed_execution": {
+      "status": "passed_real_two_local_processes",
+      "backend": "gloo",
+      "world_size": 2,
+      "node_count": 1,
+      "transforms_tested": [
+        "log1p",
+        "sqrt"
+      ],
+      "single_and_distributed_checkpoint_comparison": "passed at rtol=1e-4 and atol=1e-6",
+      "failure_injection_phases": [
+        "dataset",
+        "output",
+        "epoch_logging",
+        "evaluation",
+        "artifacts"
+      ],
+      "failure_cleanup": "Both ranks recorded a destroyed process group for every injected failure.",
+      "skipped_tests": [],
+      "azure_multi_node_tested": false
+    }
+  },
+  "training_comparisons": [
+    {
+      "name": "synthetic-log1p",
+      "configuration": {
+        "epochs": 3,
+        "global_batch": 128,
+        "width": 8,
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001,
+        "seed": 42,
+        "threads": 1,
+        "target_transform": "log1p"
+      },
+      "dataset_sha256": "c8e9aca6a689bfff14091589c0ec46c551db58198d41b6b597630aa9123a1d86",
+      "model_sha256_original": "f0364e3db1517e5fe4c1cc06dd8c1b6f27bd0f8b423734b1a1dd667fc099a934",
+      "model_sha256_refactored": "f0364e3db1517e5fe4c1cc06dd8c1b6f27bd0f8b423734b1a1dd667fc099a934",
+      "checkpoint_tensors_identical": true,
+      "checkpoint_metadata_identical": true,
+      "validation_history_identical": true,
+      "scientific_run_metadata_identical": true,
+      "copied_artifacts_and_pip_freeze_identical": true,
+      "excluded_run_fields": {
+        "timing": "Wall-clock timings naturally vary.",
+        "ranks": "Process IDs and resource measurements naturally vary.",
+        "git_commit": "The original snapshot ran outside a Git checkout for the real-data comparison."
+      },
+      "history_records": 3,
+      "metrics": {
+        "validation_rmse": 3494.7631776657454,
+        "best_epoch": 3,
+        "test_mae": 3063.184346715841,
+        "test_rmse": 3389.3519936708403,
+        "test_count": 155
+      },
+      "artifacts": [
+        "features.json",
+        "history.json",
+        "manifest.json",
+        "model.pt",
+        "pip-freeze.txt",
+        "run.json"
+      ]
+    },
+    {
+      "name": "synthetic-sqrt",
+      "configuration": {
+        "epochs": 3,
+        "global_batch": 128,
+        "width": 8,
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001,
+        "seed": 42,
+        "threads": 1,
+        "target_transform": "sqrt"
+      },
+      "dataset_sha256": "c8e9aca6a689bfff14091589c0ec46c551db58198d41b6b597630aa9123a1d86",
+      "model_sha256_original": "54ad22554168f2d15ee32d7f8df731e9a5f5d52a7f4bd0dce9a2c12ef33ce067",
+      "model_sha256_refactored": "54ad22554168f2d15ee32d7f8df731e9a5f5d52a7f4bd0dce9a2c12ef33ce067",
+      "checkpoint_tensors_identical": true,
+      "checkpoint_metadata_identical": true,
+      "validation_history_identical": true,
+      "scientific_run_metadata_identical": true,
+      "copied_artifacts_and_pip_freeze_identical": true,
+      "excluded_run_fields": {
+        "timing": "Wall-clock timings naturally vary.",
+        "ranks": "Process IDs and resource measurements naturally vary.",
+        "git_commit": "The original snapshot ran outside a Git checkout for the real-data comparison."
+      },
+      "history_records": 3,
+      "metrics": {
+        "validation_rmse": 3492.3828738775924,
+        "best_epoch": 3,
+        "test_mae": 3060.5379602728735,
+        "test_rmse": 3386.927473978599,
+        "test_count": 155
+      },
+      "artifacts": [
+        "features.json",
+        "history.json",
+        "manifest.json",
+        "model.pt",
+        "pip-freeze.txt",
+        "run.json"
+      ]
+    },
+    {
+      "name": "real-v4-sqrt-40-epochs",
+      "configuration": {
+        "epochs": 40,
+        "global_batch": 128,
+        "width": 64,
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001,
+        "seed": 42,
+        "threads": 2,
+        "target_transform": "sqrt"
+      },
+      "dataset_sha256": "b7d4a37660972e1ea7ee606de979dddfbf42bb3bd32ad865305cfe48bf32cc36",
+      "model_sha256_original": "4791b46b9f04190f5e11eb350c32d796135260da17551716b50f0b57576fdc3c",
+      "model_sha256_refactored": "4791b46b9f04190f5e11eb350c32d796135260da17551716b50f0b57576fdc3c",
+      "checkpoint_tensors_identical": true,
+      "checkpoint_metadata_identical": true,
+      "validation_history_identical": true,
+      "scientific_run_metadata_identical": true,
+      "copied_artifacts_and_pip_freeze_identical": true,
+      "excluded_run_fields": {
+        "timing": "Wall-clock timings naturally vary.",
+        "ranks": "Process IDs and resource measurements naturally vary.",
+        "git_commit": "The original snapshot ran outside a Git checkout for the real-data comparison."
+      },
+      "history_records": 40,
+      "metrics": {
+        "validation_rmse": 307.78338730925964,
+        "best_epoch": 29,
+        "test_mae": 94.91816236190864,
+        "test_rmse": 242.33510576982383,
+        "test_count": 6236
+      },
+      "artifacts": [
+        "features.json",
+        "history.json",
+        "manifest.json",
+        "model.pt",
+        "pip-freeze.txt",
+        "run.json"
+      ]
+    }
+  ],
+  "existing_checkpoint_prediction_comparisons": [
+    {
+      "model_directory": "runs/trained-model",
+      "model_sha256": "598d811123c49e1b782cd5c47d9478f34c2a15e7b24532f27c4474755c7ad597",
+      "input": "examples/artworks.csv",
+      "rows": 1,
+      "prediction_values_identical": true,
+      "prediction_csv_bytes_identical": true,
+      "prices_finite_and_nonnegative": true
+    },
+    {
+      "model_directory": "runs/trained-model",
+      "model_sha256": "598d811123c49e1b782cd5c47d9478f34c2a15e7b24532f27c4474755c7ad597",
+      "input": "runs/predictions/test-input.csv",
+      "rows": 6236,
+      "prediction_values_identical": true,
+      "prediction_csv_bytes_identical": true,
+      "prices_finite_and_nonnegative": true
+    },
+    {
+      "model_directory": "runs/artist-reference-model",
+      "model_sha256": "4791b46b9f04190f5e11eb350c32d796135260da17551716b50f0b57576fdc3c",
+      "input": "examples/artworks.csv",
+      "rows": 1,
+      "prediction_values_identical": true,
+      "prediction_csv_bytes_identical": true,
+      "prices_finite_and_nonnegative": true
+    },
+    {
+      "model_directory": "runs/artist-reference-model",
+      "model_sha256": "4791b46b9f04190f5e11eb350c32d796135260da17551716b50f0b57576fdc3c",
+      "input": "runs/predictions/test-input.csv",
+      "rows": 6236,
+      "prediction_values_identical": true,
+      "prediction_csv_bytes_identical": true,
+      "prices_finite_and_nonnegative": true
+    }
+  ],
+  "unchanged_data_preparation_sha256": "9b33fdcef0101606ec980461cb142fcda7d9e87e45f00f20a049ca7118254830",
+  "source_sha256_before_refactoring": {
+    "src/__init__.py": "30b8d62d753166c61c8869328d687369d9db0c8c7ad59440eb1b5448e4c19b3f",
+    "src/data.py": "9b33fdcef0101606ec980461cb142fcda7d9e87e45f00f20a049ca7118254830",
+    "src/predict.py": "6b7cf855c4875e959f3e8e30bec7b78807bdfad48279ac4a6ad8c978e5f239e9",
+    "src/train.py": "1d8d7b93dad71872570011dfaf8cf2493f8123f91f27b845b3b2b520bc21a924"
+  },
+  "source_sha256_after_refactoring": {
+    "src/__init__.py": "30b8d62d753166c61c8869328d687369d9db0c8c7ad59440eb1b5448e4c19b3f",
+    "src/artifacts.py": "f45e440ad67691bb70546872a15125706f857c2bffa82f0b08d13fe8ac6adb65",
+    "src/data.py": "9b33fdcef0101606ec980461cb142fcda7d9e87e45f00f20a049ca7118254830",
+    "src/dataset.py": "0d0234db2568487b364b9ec8402893e177903887b8fac37ad479a828ab07bcf3",
+    "src/distributed.py": "d3616c2100fd86e11ba0471f84a03dac66a6db9d316511af5b014b3c92abebd5",
+    "src/evaluation.py": "ee0c12e83fa8d2a066a9e71a7080c65cbedaa3645c087e0e3e2832c621ea7a68",
+    "src/model.py": "881a87190282b7342678d5bb463b06ebb30ebee760698b5756c3dba84e1626ee",
+    "src/predict.py": "a63f735a5aa7e0f21b80d33965c1cca8996c828607b3b42f52c4dc8c940b3467",
+    "src/train.py": "50328868980a90e48ff78d4dba98879a3efd1e18c5d97ce103a00c528186f435",
+    "src/training.py": "d4b24993e8a15ec32c7f0e2c2ef29ea2c43f058228ab418b7e9fe3866cad2a7f"
+  },
+  "compatibility": {
+    "cli_flags_and_defaults": "unchanged",
+    "legacy_src_train_exports": [
+      "model_for",
+      "training_target",
+      "price_from_output",
+      "evaluate",
+      "barrier",
+      "reduce_max"
+    ],
+    "checkpoint_dictionary_and_state_dict_keys": "unchanged",
+    "legacy_missing_target_transform": "defaults to log1p",
+    "prediction_csv_columns": [
+      "artwork_id",
+      "predicted_price"
+    ],
+    "azure_yaml_changes_required": false,
+    "azure_local_data_path_note": "Existing azure/data.yaml references artworks-v2; this checkout has prepared artworks-v3 and artworks-v4. No dataset or YAML was replaced."
+  },
+  "intentional_failure_handling_changes": [
+    "Synchronize ordinary local failures before subsequent collectives.",
+    "Destroy initialized process groups in finally without a cleanup barrier.",
+    "Close active MLflow runs on ordinary failures without masking the original exception.",
+    "Reject malformed datasets, encoders and CSV rows, non-finite hyperparameters and mismatched prediction counts earlier.",
+    "Avoid resetting an already-configured interop thread count of one."
+  ],
+  "remaining_limitations": [
+    "Real two-process local Gloo passed; Azure multi-node execution has not been tested in this refactor.",
+    "Process death and failures inside DDP collectives rely on launcher supervision and the original ten-minute timeout.",
+    "All ranks must receive identical configurations and datasets.",
+    "Git HEAD does not identify uncommitted source edits; source hashes are retained here.",
+    "Peak RSS uses the existing Linux process-resource units."
+  ],
+  "temporary_comparison_directory": "/tmp/art-price-refactor-original",
+  "preserved": [
+    "existing datasets",
+    "existing experiment outputs",
+    "pre-existing presentation edits"
+  ],
+  "initial_sandbox_checks": {
+    "syntax": {
+      "command": "python -m compileall -q src tests tools",
+      "status": "passed"
+    },
+    "unit_and_integration_suite": {
+      "command": "python -m unittest discover -s tests -v",
+      "tests_run": 42,
+      "passed": 40,
+      "skipped": 2,
+      "failures": 0,
+      "errors": 0,
+      "duration_seconds": 18.874,
+      "log": "/tmp/art-price-refactored-tests-final.log"
+    },
+    "diff_whitespace": {
+      "command": "git diff --check",
+      "status": "passed"
+    },
+    "local_mlflow": {
+      "status": "passed",
+      "backend": "temporary local file store",
+      "verified": [
+        "parameters",
+        "validation metric steps",
+        "final metrics",
+        "six coursework artifacts",
+        "FINISHED status"
+      ]
+    },
+    "distributed_execution": {
+      "status": "not_validated_in_this_sandbox",
+      "actual_original_torchrun_attempt": "failed at rendezvous: socket creation denied with errno 1 (Operation not permitted)",
+      "original_suite": {
+        "tests_run": 18,
+        "passed": 17,
+        "errors": 1
+      },
+      "skipped_tests": [
+        "test_two_process_training_matches_single_process_for_both_transforms",
+        "test_distributed_local_failures_exit_without_waiting_for_gloo_timeout"
+      ],
+      "unit_coverage": [
+        "unpadded partitions",
+        "uneven and zero-local-sample ranks",
+        "summed metrics",
+        "propagated errors",
+        "cleanup without barrier"
+      ],
+      "unit_coverage_uses_mocked_collectives": true,
+      "azure_multi_node_tested": false
+    }
+  },
+  "last_validated_at_utc": "2026-11-15T18:37:05.234763+00:00",
+  "pre_push_validation": {
+    "branch": "dev",
+    "source_sha256": {
+      "src/__init__.py": "30b8d62d753166c61c8869328d687369d9db0c8c7ad59440eb1b5448e4c19b3f",
+      "src/artifacts.py": "8971ac8378da8469e19ca91e51fdcb66d154355f6cd40af85d56db796e17ff1f",
+      "src/data.py": "9b33fdcef0101606ec980461cb142fcda7d9e87e45f00f20a049ca7118254830",
+      "src/dataset.py": "e1d260803c74c9fcf9334baa26b45fcea399ba422a51b88f8d1f09bfd9587275",
+      "src/distributed.py": "be42ae0249d3848c8afbff0fa48f0c5330a023e1c2bf270e4d021a2771f3e146",
+      "src/evaluation.py": "963ebd364e55f9c80a3c36dc0bc431b18a16cde2f75c03b1a38e2ee4204737c1",
+      "src/model.py": "d850f2911d27f019b0193ccd5492b7be11990e7b937ebe0d01e87fabc4263aa5",
+      "src/predict.py": "8292a3ec28c5a032e715a48e20d46cc1830940eeb00d0281ee4098ecf959d27c",
+      "src/train.py": "09b702e8c90acf5be888ad813c23111dc9c088a0ea44d506466914d393371624",
+      "src/training.py": "95952bf5f863f9c38046a0a094719d2713512eb8838ccab410b896c5644ad613"
+    },
+    "excluded_user_edits": [
+      "src/data.py",
+      "presentation/coursework-hy.pptx"
+    ],
+    "excluded_data_edits": "Only comments/docstrings differ between the tested worktree data.py and the version being committed.",
+    "initial_checks_note": "The earlier socket-restricted results are preserved under initial_sandbox_checks."
+  }
+}
