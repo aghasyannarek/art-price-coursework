@@ -1,0 +1,300 @@
+{
+  "description": "Կուրսային աշխատանքի բացատրությունների համար պահպանված գործարկումների կարգավորումներ և չափումներ։",
+  "azure_scaling_runs": [
+    {
+      "job_name": "art-baseline-42-20261113-164210-475606",
+      "config": {
+        "epochs": 30,
+        "global_batch": 128,
+        "width": 128,
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001,
+        "seed": 42,
+        "threads": 2
+      },
+      "world_size": 1,
+      "node_count": 1,
+      "metrics": {
+        "validation_rmse": 328.0485738972235,
+        "best_epoch": 10,
+        "test_mae": 97.90019877369419,
+        "test_rmse": 244.24198832059605,
+        "test_count": 6236
+      }
+    },
+    {
+      "job_name": "art-baseline-43-20261113-172404-613567",
+      "config": {
+        "epochs": 30,
+        "global_batch": 128,
+        "width": 128,
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001,
+        "seed": 43,
+        "threads": 2
+      },
+      "world_size": 1,
+      "node_count": 1,
+      "metrics": {
+        "validation_rmse": 340.7189502175964,
+        "best_epoch": 9,
+        "test_mae": 97.2848559059946,
+        "test_rmse": 243.5861929436855,
+        "test_count": 6236
+      }
+    },
+    {
+      "job_name": "art-baseline-44-20261113-173441-625684",
+      "config": {
+        "epochs": 30,
+        "global_batch": 128,
+        "width": 128,
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001,
+        "seed": 44,
+        "threads": 2
+      },
+      "world_size": 1,
+      "node_count": 1,
+      "metrics": {
+        "validation_rmse": 328.9167714123413,
+        "best_epoch": 26,
+        "test_mae": 98.35875709479006,
+        "test_rmse": 254.9538341961893,
+        "test_count": 6236
+      }
+    },
+    {
+      "job_name": "art-ddp-42-20261113-164932-020211",
+      "config": {
+        "epochs": 30,
+        "global_batch": 128,
+        "width": 128,
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001,
+        "seed": 42,
+        "threads": 2
+      },
+      "world_size": 2,
+      "node_count": 2,
+      "metrics": {
+        "validation_rmse": 328.6831219613155,
+        "best_epoch": 10,
+        "test_mae": 97.87866564919344,
+        "test_rmse": 244.78156450476854,
+        "test_count": 6236
+      }
+    },
+    {
+      "job_name": "art-ddp-43-20261113-173128-226726",
+      "config": {
+        "epochs": 30,
+        "global_batch": 128,
+        "width": 128,
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001,
+        "seed": 43,
+        "threads": 2
+      },
+      "world_size": 2,
+      "node_count": 2,
+      "metrics": {
+        "validation_rmse": 340.30635703243786,
+        "best_epoch": 9,
+        "test_mae": 97.13275190131003,
+        "test_rmse": 242.42878115801588,
+        "test_count": 6236
+      }
+    },
+    {
+      "job_name": "art-ddp-44-20261113-173502-602388",
+      "config": {
+        "epochs": 30,
+        "global_batch": 128,
+        "width": 128,
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001,
+        "seed": 44,
+        "threads": 2
+      },
+      "world_size": 2,
+      "node_count": 2,
+      "metrics": {
+        "validation_rmse": 327.6920724140488,
+        "best_epoch": 26,
+        "test_mae": 97.9179579012721,
+        "test_rmse": 251.94173156587067,
+        "test_count": 6236
+      }
+    }
+  ],
+  "azure_search": {
+    "parent_job": "art-sweep-42-20261113-173523-415316",
+    "selection_metric": "validation_rmse",
+    "trials": [
+      {
+        "job_name": "art-sweep-42-20261113-173523-415316_1",
+        "config": {
+          "epochs": 30,
+          "global_batch": 128,
+          "width": 128,
+          "learning_rate": 0.003,
+          "weight_decay": 0.0001,
+          "seed": 42,
+          "threads": 2
+        },
+        "metrics": {
+          "validation_rmse": 330.21159602299014,
+          "best_epoch": 13
+        }
+      },
+      {
+        "job_name": "art-sweep-42-20261113-173523-415316_0",
+        "config": {
+          "epochs": 30,
+          "global_batch": 128,
+          "width": 64,
+          "learning_rate": 0.001,
+          "weight_decay": 0.001,
+          "seed": 42,
+          "threads": 2
+        },
+        "metrics": {
+          "validation_rmse": 334.8946764248979,
+          "best_epoch": 28
+        }
+      },
+      {
+        "job_name": "art-sweep-42-20261113-173523-415316_2",
+        "config": {
+          "epochs": 30,
+          "global_batch": 128,
+          "width": 64,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.001,
+          "seed": 42,
+          "threads": 2
+        },
+        "metrics": {
+          "validation_rmse": 347.5297288690179,
+          "best_epoch": 30
+        }
+      },
+      {
+        "job_name": "art-sweep-42-20261113-173523-415316_3",
+        "config": {
+          "epochs": 30,
+          "global_batch": 128,
+          "width": 64,
+          "learning_rate": 0.003,
+          "weight_decay": 0.0001,
+          "seed": 42,
+          "threads": 2
+        },
+        "metrics": {
+          "validation_rmse": 329.217248914448,
+          "best_epoch": 13
+        }
+      },
+      {
+        "job_name": "art-sweep-42-20261113-173523-415316_4",
+        "config": {
+          "epochs": 30,
+          "global_batch": 128,
+          "width": 256,
+          "learning_rate": 0.003,
+          "weight_decay": 0.001,
+          "seed": 42,
+          "threads": 2
+        },
+        "metrics": {
+          "validation_rmse": 332.1514371669691,
+          "best_epoch": 13
+        }
+      },
+      {
+        "job_name": "art-sweep-42-20261113-173523-415316_5",
+        "config": {
+          "epochs": 30,
+          "global_batch": 128,
+          "width": 256,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.0001,
+          "seed": 42,
+          "threads": 2
+        },
+        "metrics": {
+          "validation_rmse": 331.8140694643911,
+          "best_epoch": 28
+        }
+      }
+    ],
+    "selected_job": "art-sweep-42-20261113-173523-415316_3"
+  },
+  "azure_final_evaluation": {
+    "purpose": "Held-out evaluation of a validation-selected, frozen checkpoint; no fitting",
+    "job_name": "art-final-evaluation-20261113-174717-658618",
+    "source_training_job": "art-sweep-42-20261113-173523-415316_3",
+    "selection_utc": "2026-11-13T17:47:06.966525+00:00",
+    "model_sha256": "598d811123c49e1b782cd5c47d9478f34c2a15e7b24532f27c4474755c7ad597",
+    "dataset_sha256": "02df7bd1609f084ed4909e1bd4acd20a6310de3756ed112a7e3b4a5724f948ec",
+    "currency": "EUR",
+    "metrics": {
+      "test_mae": 101.0773333334703,
+      "test_rmse": 251.44978877539842,
+      "test_count": 6236
+    },
+    "evaluation_seconds": 0.06237379300000612,
+    "git_commit": "81bdb4dca31a7121ef5f7951df9576a6e09da0b0"
+  },
+  "azure_registered_model": {
+    "name": "art-price-regressor",
+    "version": "1",
+    "type": "custom_model",
+    "model_sha256": "598d811123c49e1b782cd5c47d9478f34c2a15e7b24532f27c4474755c7ad597",
+    "source_training_job": "art-sweep-42-20261113-173523-415316_3",
+    "region": "northeurope"
+  },
+  "local_improved_training": {
+    "config": {
+      "epochs": 40,
+      "global_batch": 128,
+      "width": 64,
+      "learning_rate": 0.001,
+      "weight_decay": 0.0001,
+      "seed": 42,
+      "threads": 2,
+      "target_transform": "sqrt"
+    },
+    "validation_history_excerpt": [
+      {
+        "epoch": 29,
+        "validation_rmse": 307.78338730925964,
+        "validation_mae": 106.27673415299918
+      },
+      {
+        "epoch": 40,
+        "validation_rmse": 312.0021844509692,
+        "validation_mae": 106.60703415791811
+      }
+    ]
+  },
+  "azure_recorded_cost": {
+    "captured_utc": "2026-11-14T09:49:50.309512+00:00",
+    "scope": "rg-art-coursework",
+    "currency": "USD",
+    "amount_field": "PreTaxCost",
+    "timeframe": "MonthToDate",
+    "total": "0.498633885439335473",
+    "by_service": {
+      "Bandwidth": "6.2128224373E-8",
+      "Container Registry": "0.0820016862",
+      "Key Vault": "0.000132",
+      "Load Balancer": "0.0",
+      "Storage": "0.08227101",
+      "Virtual Machines": "0.318205516",
+      "Virtual Network": "0.0160236111111111"
+    },
+    "scope_note": "Resource-group recorded pre-tax usage through the capture; includes all project services and runs, and may update with delayed usage. Credit application and final invoice were not returned."
+  }
+}
