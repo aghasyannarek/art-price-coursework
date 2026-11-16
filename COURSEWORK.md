@@ -49,7 +49,7 @@ $$
 Եթե $N$-ը գնահատվող գրառումների քանակն է, ապա կիրառված բանաձևերն են
 
 $$
-MAE=\frac{1}{N}\sum_{i=1}^{N}|\hat y_i-y_i|,\qquad
+MAE=\frac{1}{N}\sum_{i=1}^{N}|\hat y_i-y_i| \qquad
 RMSE=\sqrt{\frac{1}{N}\sum_{i=1}^{N}(\hat y_i-y_i)^2}
 $$
 
