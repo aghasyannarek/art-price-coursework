@@ -36,8 +36,8 @@
 | `reports/` | Տվյալների ստուգումներ և մոդելի գնահատման արդյունքներ |
 | `presentation/` | Ներկայացման սլայդներ և դրանց թվային հիմքը |
 
-The [pipeline explanation and compatibility notes](#training-pipeline-architecture)
-describe the refactored code for presenting and maintaining this project.
+[Training pipeline-ի կառուցվածքի և համատեղելիության բացատրությունը](#training-pipeline-ի-կառուցվածքը)
+օգնում է հասկանալ refactoring-ից հետո կոդի աշխատանքը՝ նախագիծը ներկայացնելու և հետագայում փոփոխելու համար։
 
 ## Տեղային գործարկում
 
@@ -139,176 +139,181 @@ python -m unittest discover -s tests -v
 
 Ծրագրային ստուգումներով ընդգրկել եմ տվյալների մաքրումը, խմբային բաժանումը, հատկանիշների պատրաստումը և ուսուցման աշխատանքը։
 
-## Training pipeline architecture
+## Training pipeline-ի կառուցվածքը
 
-The refactoring separates the steps of the existing experiment. The network,
-features, splits, numerical operations, optimizer settings, and checkpoint format
-are preserved. No additional package is required.
+Refactoring-ի ընթացքում փորձի առանձին քայլերը բաժանել եմ տարբեր modules-ի միջև։
+Պահպանել եմ network-ը, features-ը, տվյալների splits-ը, թվային հաշվարկները,
+optimizer-ի կարգավորումները և checkpoint-ի ձևաչափը։ Օգտագործվում են նախագծում արդեն եղած packages-ը։
 
 ```text
 src/
     __init__.py
-    data.py          # Existing preparation and global-batch algorithm
-    dataset.py       # Validation and loading of prepared arrays
-    model.py         # Network and price transformations
-    distributed.py   # Gloo workers, synchronization, resources, cleanup
-    evaluation.py    # MAE/RMSE in the original price units
-    training.py      # Optimization loop and best validation checkpoint
-    artifacts.py     # Checkpoint, history, metadata, environment, MLflow
-    train.py         # Existing training CLI and pipeline coordination
-    predict.py       # Existing prediction CLI and input validation
+    data.py          # Տվյալների պատրաստում և global batch-երի կազմում
+    dataset.py       # Պատրաստված arrays-ի ստուգում և բեռնում
+    model.py         # Network-ի կառուցվածք և գնի փոխակերպումներ
+    distributed.py   # Gloo workers, համաժամեցում, ռեսուրսների չափում և փակում
+    evaluation.py    # MAE/RMSE՝ գնի սկզբնական միավորներով
+    training.py      # Ուսուցման ընթացք և լավագույն validation checkpoint-ի ընտրություն
+    artifacts.py     # Checkpoint, history, metadata, environment և MLflow
+    train.py         # Ուսուցման CLI և pipeline-ի քայլերի կազմակերպում
+    predict.py       # Կանխատեսման CLI և մուտքային տվյալների ստուգում
 ```
 
-`train.py` is the coordinator. It reads the arguments, applies the random seeds
-and deterministic settings, starts the workers, loads the prepared data, calls
-the training loop, and requests artifact saving. Cleanup runs in a `finally`
-block, so an ordinary Python exception also releases the process group.
+`train.py`-ը կազմակերպում է ամբողջ աշխատանքը։ Այն կարդում է arguments-ը, սահմանում է random seeds-ը
+և deterministic կարգավորումները, գործարկում է workers-ը, բեռնում պատրաստված տվյալները,
+կանչում training loop-ը և սկսում artifacts-ի պահպանումը։ Cleanup-ը կատարվում է `finally`
+բլոկում, ուստի սովորական Python exception-ի դեպքում ևս process group-ը փակվում է։
 
-`data.py` still owns the original scientific data preparation: artwork-group
-splitting, train-only fitting, missing-value handling, categorical encoding,
-optional artist references, and shuffled global batches. `dataset.py` reads its
-outputs and verifies every checksum before loading train and validation arrays.
-The test checksum is also verified when test evaluation is disabled, but its
-arrays are loaded only with `--evaluate-test`. Nothing is refitted during loading
-or prediction.
+`data.py`-ում սահմանված է տվյալների պատրաստումը՝ artwork group-երով բաժանումը,
+միայն train մասով fitting-ը, missing values-ի մշակումը, categorical encoding-ը,
+ըստ անհրաժեշտության artist references-ի ավելացումը և խառնված global batch-երի կազմումը։
+`dataset.py`-ը կարդում է ստացված ֆայլերը և ստուգում յուրաքանչյուր checksum-ը՝ train և validation
+arrays-ը բեռնելուց առաջ։ Test մասի checksum-ը ևս ստուգվում է test evaluation-ն անջատված լինելու դեպքում,
+իսկ այդ arrays-ը բեռնվում են միայն `--evaluate-test`-ով։ Բեռնման և prediction-ի ժամանակ
+կիրառվում են արդեն պահպանված fitting-ի արդյունքները։
 
-`model.py` builds the original network:
-`features → Linear(width) → ReLU → Linear(width) → ReLU → Linear(1)`.
-The training target is either `log1p(price)` or `sqrt(price) / 10`, computed with
-the original float32 cast placement. Predictions return to the price scale in
-float64 through `max(expm1(output), 0)` or `max(output, 0)² × 100`. The second
-formula clamps before squaring; negative network outputs therefore predict zero.
-There is no fitted upper price cap.
+`model.py`-ը կառուցում է սկզբնական network-ը՝
+`features → Linear(width) → ReLU → Linear(width) → ReLU → Linear(1)`։
+Training target-ը `log1p(price)` կամ `sqrt(price) / 10` է։ float32-ի cast-ը կատարվում է
+սկզբնական հաշվարկի նույն տեղում։ Prediction-ը float64-ով վերադարձվում է գնի սկզբնական սանդղակին՝
+`max(expm1(output), 0)` կամ `max(output, 0)² × 100` բանաձևով։ Երկրորդ բանաձևում clamp-ը
+կատարվում է քառակուսի բարձրացնելուց առաջ, ուստի network-ի բացասական ելքը տալիս է զրո գին։
+Fitting-ի ընթացքում գնի վերին սահման չի հաշվարկվում։
 
-`training.py` performs one epoch at a time with AdamW and mean MSE on transformed
-targets. An epoch is one pass through the retained full global batches. It then
-asks `evaluation.py` to measure validation errors in the original price units.
-It copies weights whenever validation RMSE strictly improves and restores those
-weights after the last epoch. A tie keeps the earlier checkpoint. Test metrics,
-when requested, are calculated after this selection and do not select weights.
+`training.py`-ը կատարում է ուսուցումը epoch-ներով՝ AdamW-ի և փոխակերպված targets-ի mean MSE-ի միջոցով։
+Մեկ epoch-ը պահպանված ամբողջական global batch-երով մեկ անցում է։ Դրանից հետո `evaluation.py`-ը
+հաշվում է validation սխալը՝ գնի սկզբնական միավորներով։ Ամեն անգամ, երբ validation RMSE-ն փոքրանում է,
+պահպանվում են weights-ի պատճենները։ Վերջին epoch-ից հետո բեռնվում են լավագույն weights-ը։
+Հավասար արդյունքի դեպքում պահվում է ավելի վաղ checkpoint-ը։ Եթե պահանջվել են test metrics,
+դրանք հաշվվում են այս ընտրությունից հետո։ Weights-ի ընտրությունը կատարվում է validation RMSE-ով։
 
-`evaluation.py` adds absolute errors, squared errors, and sample counts. It
-computes `MAE = sum(abs(error)) / count` and
-`RMSE = sqrt(sum(error²) / count)`. Across workers it sums these quantities before
-dividing; averaging per-worker RMSE would be incorrect for unequal partitions.
+`evaluation.py`-ը գումարում է absolute errors-ը, squared errors-ը և օրինակների քանակը։
+Այն հաշվում է `MAE = sum(abs(error)) / count` և
+`RMSE = sqrt(sum(error²) / count)`։ Մի քանի worker-ի դեպքում այս գումարները նախ համատեղվում են,
+ապա կատարվում է բաժանումը։ Տարբեր չափի բաժինների դեպքում յուրաքանչյուր worker-ի RMSE-ների
+միջինացումը սխալ արդյունք կտար։
 
-`distributed.py` identifies each worker by its **rank**, an integer starting at
-zero. **World size** is the total number of workers. With a global batch of 128
-and two workers, each worker trains on 64 different examples in each step.
-DDP averages their gradients. Equal local batch sizes preserve the global mean
-loss calculation. The existing batching algorithm discards the same incomplete
-last global batch for every world size and never pads training examples.
+`distributed.py`-ում յուրաքանչյուր worker ունի **rank**՝ զրոյից սկսվող ամբողջ թիվ։
+**World size**-ը workers-ի ընդհանուր քանակն է։ 128 չափի global batch-ի և երկու worker-ի դեպքում
+յուրաքանչյուր worker մեկ քայլում մշակում է 64 տարբեր օրինակ։ DDP-ն միջինացնում է դրանց gradients-ը։
+Հավասար local batch-երը պահպանում են global mean loss-ի հաշվարկը։ Batching-ի ալգորիթմը
+յուրաքանչյուր world size-ի դեպքում բաց է թողնում նույն վերջին ոչ ամբողջական global batch-ը։
+Ուսուցման օրինակները մշակում է առանց լրացուցիչ padding-ի։
 
-For evaluation, rank 0 handles indices `0, world_size, 2*world_size, ...`, rank 1
-starts at index 1, and so on. Each sample is counted once, including when the
-sample count is not divisible by world size. Evaluation uses the underlying
-network rather than the DDP wrapper because workers can have different numbers
-of evaluation batches. CPU time and peak process memory are collected from all
-ranks; physical node count comes from hostnames rather than worker count.
+Evaluation-ի ժամանակ rank 0-ը մշակում է `0, world_size, 2*world_size, ...` indices-ը,
+rank 1-ը սկսում է index 1-ից, և նույն սկզբունքով աշխատում են մյուս ranks-ը։ Յուրաքանչյուր օրինակ
+հաշվվում է մեկ անգամ, նաև երբ օրինակների քանակը չի բաժանվում world size-ի վրա։ Evaluation-ը
+կատարվում է անմիջապես network-ով, քանի որ workers-ը կարող են ունենալ տարբեր քանակով evaluation batches։
+CPU time-ը և peak process memory-ն հավաքվում են բոլոր ranks-ից։ Մեքենաների քանակը որոշվում է
+hostnames-ով՝ workers-ի քանակից առանձին։
 
-`artifacts.py` lets rank zero save the same six files:
+`artifacts.py`-ի միջոցով rank zero-ն պահպանում է հետևյալ վեց ֆայլերը։
 
-- `model.pt`: selected state dictionary, input size, width, target transform,
-  and dataset checksum.
-- `features.json` and `manifest.json`: byte-for-byte copies of the dataset artifacts.
-- `history.json`: validation MAE/RMSE for each epoch.
-- `run.json`: configuration, selected metrics, timings, resources, versions,
-  Azure job identity, and Git commit.
-- `pip-freeze.txt`: installed package versions.
+- `model.pt`-ում պահվում են ընտրված state dictionary-ն, input size-ը, width-ը,
+  target transform-ը և dataset checksum-ը։
+- `features.json`-ը և `manifest.json`-ը dataset artifacts-ի ճշգրիտ պատճեններն են՝ նույն bytes-ով։
+- `history.json`-ում պահվում են յուրաքանչյուր epoch-ի validation MAE/RMSE-ն։
+- `run.json`-ում պահվում են configuration-ը, ընտրված metrics-ը, ժամանակները, ռեսուրսների չափումները,
+  versions-ը, Azure job-ի նույնացուցիչը և Git commit-ը։
+- `pip-freeze.txt`-ում պահվում են տեղադրված packages-ի versions-ը։
 
-MLflow retains the original parameter names, metric names and steps, and the
-`coursework` artifact directory. Only rank zero starts/logs/ends a run. An active
-Azure ML run is reused as before. `--no-mlflow` remains an explicit offline option.
+MLflow-ում պահպանվել են parameters-ի և metrics-ի սկզբնական անունները, գրանցման steps-ը և
+`coursework` artifact պանակը։ Run-ը սկսում, դրա տվյալները գրանցում և ավարտում է միայն rank zero-ն։
+Արդեն ակտիվ Azure ML run-ի դեպքում օգտագործվում է այդ run-ը։ Offline աշխատանքի համար կիրառվում է
+`--no-mlflow` տարբերակը։
 
-`predict.py` loads a trusted checkpoint on CPU and uses its saved feature
-configuration. It validates the CSV columns and row structure, applies the
-existing encoder, converts outputs back to prices, and writes
-`artwork_id,predicted_price` in input order. Prices must be finite and nonnegative.
-Missing or empty artwork identifiers use their original zero-based row fallback.
-Empty numeric cells still use the saved imputation rules.
+`predict.py`-ը CPU-ի վրա բեռնում է վստահելի checkpoint-ը և օգտագործում դրա պահպանված feature
+configuration-ը։ Այն ստուգում է CSV-ի columns-ը և rows-ի կառուցվածքը, կիրառում encoder-ը,
+ելքերը վերածում գների և մուտքի հերթականությամբ գրում `artwork_id,predicted_price` արդյունքը։
+Գները պետք է լինեն finite և nonnegative։ Artwork identifier-ի բացակայության կամ դատարկ արժեքի դեպքում
+օգտագործվում է տողի համարը՝ զրոյից սկսվող հաշվարկով։ Դատարկ numeric cells-ի համար կիրառվում են
+պահպանված imputation կանոնները։
 
-### Compatibility and failure-handling changes
+### Համատեղելիությունը և սխալների մշակման փոփոխությունները
 
-All training/prediction flags and defaults remain unchanged. Imports of
-`model_for`, `training_target`, `price_from_output`, `evaluate`, `barrier`, and
-`reduce_max` from `src.train` still work. New code should import these from their
-own modules. Sequential layer indices and checkpoint dictionary keys are
-unchanged. Checkpoints without `target_transform` still default to `log1p`.
+Պահպանվել են training/prediction flags-ը և դրանց defaults-ը։
+`model_for`, `training_target`, `price_from_output`, `evaluate`, `barrier` և
+`reduce_max` ֆունկցիաները հնարավոր է import անել `src.train`-ից։ Նոր կոդում դրանք կարելի է
+import անել իրենց modules-ից։ Պահպանվել են Sequential layers-ի indices-ը և checkpoint dictionary-ի keys-ը։
+Եթե checkpoint-ում բացակայում է `target_transform`-ը, որպես default կիրառվում է `log1p`-ը։
 
-The following changes fix failure handling or reject invalid inputs earlier;
-they do not change the calculations for valid experiments:
+Հետևյալ փոփոխություններով բարելավվել է սխալների մշակումը և invalid inputs-ը ավելի վաղ են հայտնաբերվում։
+Valid փորձերի թվային հաշվարկները պահպանվել են։
 
-- Previously, a rank-zero output/MLflow exception could leave other ranks waiting
-  at a collective. Workers now exchange error descriptions after local loading,
-  output setup, evaluation, epoch logging, checkpoint restoration, and saving.
-  Every worker enters these exchanges in the same order.
-- Process groups are now destroyed on failure as well as success, without a
-  cleanup barrier that could wait for an already-failed worker. MLflow runs are
-  closed as failed when possible, and cleanup errors preserve the original error.
-- NaN/infinite hyperparameters, missing manifest checksums, malformed arrays,
-  count/feature mismatches, malformed CSV rows, incompatible feature encoders,
-  and mismatched prediction counts now receive explicit validation errors.
-- Repeated training calls keep the required interop thread count of one without
-  trying to reset an already-configured PyTorch thread pool.
+- Նախկինում rank-zero-ի output/MLflow exception-ը կարող էր մյուս ranks-ին թողնել collective-ի
+  սպասման մեջ։ Այժմ workers-ը փոխանակում են սխալների նկարագրությունները local loading-ից,
+  output setup-ից, evaluation-ից, epoch logging-ից, checkpoint-ի վերականգնումից և պահպանումից հետո։
+  Բոլոր workers-ը այդ փոխանակումները կատարում են նույն հերթականությամբ։
+- Process groups-ը փակվում են ինչպես հաջող ավարտի, այնպես էլ failure-ի դեպքում։ Cleanup-ի ժամանակ
+  օգտագործվում է առանց barrier-ի փակում, որպեսզի արդեն ձախողված worker-ի սպասում չառաջանա։
+  Հնարավորության դեպքում MLflow runs-ը փակվում են failed կարգավիճակով։ Cleanup-ի սխալի դեպքում
+  պահպանվում է սկզբնական սխալի տեղեկությունը։
+- NaN/infinite hyperparameters-ի, manifest checksums-ի բացակայության, սխալ arrays-ի,
+  count/features-ի անհամապատասխանության, սխալ CSV rows-ի, անհամատեղելի feature encoders-ի և
+  prediction-ի քանակի անհամապատասխանության դեպքում ստացվում են հստակ validation errors։
+- Training-ի կրկնվող կանչերում interop threads-ի քանակը պահվում է մեկ՝ արդեն կարգավորված
+  PyTorch thread pool-ը կրկին կարգավորելու փորձից խուսափելով։
 
-Errors during a DDP constructor, forward/backward collective, process death, or
-network failure still rely on the original ten-minute Gloo timeout and launcher
-supervision. Local error exchanges cannot recover a missing worker. All workers
-must use the same CLI configuration and dataset. Synchronization adds some
-coordination overhead, so elapsed times need not match pre-refactoring runs.
+DDP constructor-ի կամ forward/backward collective-ի սխալի, process-ի կանգի և network failure-ի
+դեպքերում գործում են Gloo-ի տասը րոպեանոց timeout-ը և launcher-ի վերահսկումը։ Սխալների local
+փոխանակումը բավարար չէ բացակայող worker-ը վերականգնելու համար։ Բոլոր workers-ը պետք է օգտագործեն
+նույն CLI configuration-ը և dataset-ը։ Համաժամեցումը լրացուցիչ ժամանակ է պահանջում, ուստի
+կատարման ժամանակները կարող են տարբերվել refactoring-ից առաջվա չափումներից։
 
-Git metadata still records HEAD (or `COURSEWORK_GIT_COMMIT`), which by itself does
-not identify uncommitted source changes. Peak RSS retains the original Linux
-`resource.getrusage` units and is process memory, not a machine-wide measurement.
+Git metadata-ում գրանցվում է HEAD-ը կամ `COURSEWORK_GIT_COMMIT`-ը։ Commit չարված source փոփոխությունները
+ճշտելու համար միայն այդ գրառումը բավարար չէ։ Peak RSS-ի համար կիրառվում են Linux-ի
+`resource.getrusage`-ի սկզբնական միավորները, և չափվում է process-ի օգտագործած հիշողությունը։
 
-### Running and checking the refactored pipeline
+### Refactoring-ից հետո pipeline-ի գործարկումն ու ստուգումը
 
-Use a **new output directory for every training run**. For the prepared v4 dataset:
+Յուրաքանչյուր training run-ի համար օգտագործել **նոր output directory**։ Պատրաստված v4 dataset-ի հրամաններն են։
 
 ```bash
 python -m src.train --data data/prepared/artworks-v4 --output runs/refactored-example --epochs 40 --global-batch 128 --width 64 --learning-rate 0.001 --weight-decay 0.0001 --threads 2 --seed 42 --target-transform sqrt --evaluate-test --no-mlflow
 python -m src.predict --model-dir runs/refactored-example --input examples/artworks.csv --output /tmp/refactored-predictions.csv
 ```
 
-To run the same training with two local CPU workers:
+Նույն ուսուցումը երկու local CPU worker-ով գործարկելու հրամանն է։
 
 ```bash
 python -m torch.distributed.run --standalone --nproc_per_node=2 -m src.train --data data/prepared/artworks-v4 --output runs/refactored-ddp-example --epochs 40 --global-batch 128 --width 64 --learning-rate 0.001 --weight-decay 0.0001 --threads 2 --seed 42 --target-transform sqrt --evaluate-test --no-mlflow
 ```
 
-Omit `--no-mlflow` to enable tracking. Azure ML YAML files require **no changes**:
-`python -m src.train`, the Gloo backend, environment variables, parameters, and
-artifacts remain compatible, and `code: ../../` includes all new source modules.
-The existing `azure/data.yaml` still points to local `artworks-v2`; this checkout
-currently contains v3/v4. Recreating that data asset locally requires preparing
-v2 first, as in the original instructions. This refactor does not replace the
-registered dataset or change the Azure experiment configuration.
+Tracking-ը միացնելու համար հրամանից հեռացնել `--no-mlflow`-ը։ Azure ML YAML ֆայլերը համատեղելի են
+refactoring-ից հետո ստացված կոդի հետ։ `python -m src.train` հրամանը, Gloo backend-ը,
+environment variables-ը, parameters-ը և artifacts-ը պահպանում են իրենց աշխատանքը,
+իսկ `code: ../../`-ը ներառում է բոլոր նոր source modules-ը։ `azure/data.yaml`-ը հղվում է local
+`artworks-v2` տվյալներին։ Այս checkout-ում առկա են v3/v4 տարբերակները։ Այդ data asset-ը local
+միջավայրում կրկին ստեղծելու համար նախ պետք է պատրաստել v2-ը՝ վերևում բերված հրահանգներով։
+Azure-ում գրանցված dataset-ը և փորձի configuration-ը պահպանվել են։
 
 ```bash
 python -m compileall -q src tests tools
 python -m unittest discover -s tests -v
 ```
 
-The tests include both transforms, checkpoint and legacy loading, prediction CSV
-values, dataset integrity, one-process training, and local MLflow tracking when
-installed. Real two-worker tests cover both transforms and one-rank failures in
-loading, output setup, evaluation, epoch logging, and artifact saving. They are
-explicitly skipped if Gloo or local sockets are unavailable; the distributed
-unit tests using mocked collectives do not establish real DDP correctness.
+Tests-ը ներառում են երկու transforms-ը, checkpoint-ի և legacy ձևաչափի բեռնումը, prediction CSV-ի
+արժեքները, dataset integrity-ն, մեկ process-ով ուսուցումը և local MLflow tracking-ը՝ այն տեղադրված լինելու դեպքում։
+Երկու իրական worker-ով tests-ը ստուգում են երկու transforms-ը և մեկ rank-ի failure-ը՝ loading-ի,
+output setup-ի, evaluation-ի, epoch logging-ի և artifacts-ի պահպանման փուլերում։ Եթե Gloo-ն կամ local
+sockets-ը հասանելի չեն, այդ tests-ը բաց են թողնվում՝ skip կարգավիճակով։ Mocked collectives-ով
+distributed unit tests-ը ստուգում են այդ մոդելավորված դեպքերը, իսկ իրական DDP-ի աշխատանքը գնահատվում է
+երկու worker-ով գործարկումներով։
 
-During this refactor, original and new single-process runs matched exactly for
-both transforms on the same synthetic fixture. A full 40-epoch sqrt run on the
-real v4 data also matched every checkpoint tensor, every validation-history
-record, the selected epoch (29), and final metrics: MAE 94.91816236190864 and
-RMSE 242.33510576982383 across 6,236 test rows. Both existing saved-model example
-predictions were unchanged. Temporary comparison outputs were kept under `/tmp`;
-existing datasets, experiment outputs, and presentation files were not modified.
-The [validation record](reports/refactoring-validation.json) records actual test
-results and environment limitations. Azure multi-node execution was not run.
+Refactoring-ի ընթացքում նույն synthetic fixture-ով սկզբնական և նոր single-process գործարկումները
+երկու transforms-ի համար տվել են ճշգրիտ համընկնող արդյունքներ։ Իրական v4 տվյալներով 40-epoch sqrt
+գործարկման դեպքում ևս համընկել են յուրաքանչյուր checkpoint tensor-ը, validation history-ի բոլոր
+գրառումները, ընտրված epoch-ը՝ 29, և վերջնական metrics-ը՝ MAE 94.91816236190864 ու
+RMSE 242.33510576982383՝ 6,236 test գրառմամբ։ Համընկել են նաև երկու պահպանված մոդելների
+օրինակային predictions-ը։ Ժամանակավոր համեմատության outputs-ը պահվել են `/tmp`-ում։
+Ստուգումների ժամանակ պահպանվել են արդեն եղած datasets-ը, փորձերի outputs-ը և presentation ֆայլերը։
+Իրական test արդյունքներն ու միջավայրի սահմանափակումները գրանցված են
+[validation-ի հաշվետվությունում](reports/refactoring-validation.json)։ Այս refactoring-ի ստուգումները
+կատարվել են local միջավայրում։
 
-Pre-push validation in an environment permitting local sockets subsequently
-passed all 42 tests without skips. This included real two-process Gloo training
-for both target transforms and coordinated failures during dataset loading,
-output setup, evaluation, epoch logging, and artifact saving. Both workers
-confirmed process-group cleanup in each injected failure case. These are local
-two-process results; Azure multi-node execution remains untested in this refactor.
+Հետագայում, push-ից առաջ, local sockets թույլատրող միջավայրում հաջող անցել են բոլոր 42 tests-ը՝
+առանց skip-ի։ Դրանք ներառել են երկու target transforms-ով իրական two-process Gloo ուսուցումը և
+համակարգված failures-ը dataset-ի բեռնման, output setup-ի, evaluation-ի, epoch logging-ի և artifacts-ի
+պահպանման փուլերում։ Յուրաքանչյուր արհեստականորեն առաջացրած failure-ի դեպքում երկու workers-ը
+հաստատել են process group-ի cleanup-ը։ Այս արդյունքները վերաբերում են local two-process
+գործարկումներին։ Refactoring-ից հետո Azure multi-node գործարկման ստուգումը մնում է առանձին քայլ։
