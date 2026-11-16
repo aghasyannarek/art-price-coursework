@@ -89,22 +89,21 @@ python -m src.train --data data/prepared/artworks-v4 --output runs/artist-refere
 
 ### Ներկայացման training demo
 
-Demo-ն ցույց է տալիս 40-epoch ուսուցումը և սլայդների չորս օրինակների prediction-ը։ Օգտագործվում են
-պատրաստված `artworks-v4` տվյալները և ակտիվ Python environment-ը։ Յուրաքանչյուր գործարկման համար
-ժամանակով անուն ունեցող նոր output պանակ է ստեղծվում։
+Demo-ն գործարկվում է մեկ հրամանով։ Script-ը գտնում է տեղադրված Python environment-ը,
+կատարում 40-epoch training-ը, ընտրում լավագույն checkpoint-ը և հաշվում սլայդների չորս օրինակների
+predictions-ը։ Յուրաքանչյուր գործարկման համար ստեղծվում է առանձին output պանակ։
 
 ```bash
-demo_dir="runs/training-demo-$(date +%Y%m%d-%H%M%S)"
-python -u -m src.train --data data/prepared/artworks-v4 --output "$demo_dir/model" --epochs 40 --global-batch 128 --width 64 --learning-rate 0.001 --weight-decay 0.0001 --threads 2 --seed 42 --target-transform sqrt --evaluate-test --no-mlflow
-python -m src.predict --model-dir "$demo_dir/model" --input examples/presentation-artworks.csv --output "$demo_dir/predictions.csv"
-column -s, -t "$demo_dir/predictions.csv"
+bash tools/run_demo.sh
 ```
 
 Տերմինալում յուրաքանչյուր epoch-ից հետո երևում են `validation_rmse` և `validation_mae` արժեքները։
-Լավագույն checkpoint-ը պահպանվում է `model/model.pt`-ում, իսկ ընտրված epoch-ն ու վերջնական metrics-ը՝
-`model/run.json`-ում։ `examples/presentation-artworks.csv`-ը պարունակում է գործերի հատկանիշները։
-Գրանցված վաճառքի գներն ու սլայդների համեմատությունը պահված են `presentation/charts/examples.csv`-ում։
-Այս demo-ն կրկնում է ընտրված կարգավորումներով փորձը տեղային CPU-ի վրա։
+Վերջում ցուցադրվում են ընտրված epoch-ը, վերջնական metrics-ը և իրական ու կանխատեսված գների աղյուսակը։
+`runs/demo-...` պանակում պահպանվում են `model/`, `training.log`, `predictions.csv` և `comparison.csv`
+արդյունքները։ Script-ը օգտագործում է պատրաստված `artworks-v4` տվյալները։
+`examples/presentation-artworks.csv`-ը պարունակում է գործերի հատկանիշները, իսկ գրանցված վաճառքի գները
+պահված են `presentation/charts/examples.csv`-ում։ Այս demo-ն կրկնում է ընտրված կարգավորումներով փորձը
+տեղային CPU-ի վրա։
 
 ## Azure-ի գործարկում
 
