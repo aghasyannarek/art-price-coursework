@@ -1,4 +1,3 @@
-"""Train-only feature fitting, grouped splits, and identical global batches."""
 import csv
 import hashlib
 import json
@@ -60,7 +59,7 @@ def grouped_split(rows, seed=42):
     return {name: [i for i, r in enumerate(rows) if r["artwork_id"] in group]
             for name, group in zip(("train", "validation", "test"), group_sets)}
 
-
+#Artist
 def artist_reference_values(rows, reference, exclude_artwork=False):
     """Exclude the full artwork group when encoding training examples."""
     group_totals = defaultdict(lambda: [0.0, 0])
