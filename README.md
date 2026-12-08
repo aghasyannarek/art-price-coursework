@@ -14,8 +14,12 @@
 - [Տվյալների պատրաստման արդյունքներ](reports/data-review.md)
 - [Կանխատեսման բարելավման փորձերը](reports/model-improvement.md)
 - [Կանխատեսման օրինակների թվերը](presentation/charts/examples.csv)
+- [Բոլոր փորձարկման կանխատեսումների գծապատկերը](presentation/charts/01-actual-vs-predicted.png)
+- [6 236 փորձարկման գրառումների վաճառքի գները, կանխատեսումներն ու սխալները](presentation/charts/test-predictions.csv)
 - [Գծապատկերների չափումները](presentation/charts/chart-data.json)
 - [Azure-ի վեց գործարկումների արդյունքները](presentation/charts/azure-scaling-source.json)
+
+Փորձարկման գների աղբյուրը RepOD-ի «Art auction result of prints» հավաքածուն է՝ ODbL 1.0 լիցենզիայով։ Կանխատեսումների աղյուսակում ներառել եմ միայն փորձարկման բաժնի գրառումները։ [Տվյալների սկզբնաղբյուրը](https://doi.org/10.18150/AEQF8C)
 
 ## Ծրագրի կառուցվածքը
 

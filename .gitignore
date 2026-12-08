@@ -22,6 +22,7 @@ presentation/speaker-notes-hy.md
 presentation/speaking-script-hy.md
 presentation/visual-walkthrough.md
 presentation/charts/*.png
+!presentation/charts/01-actual-vs-predicted.png
 reports/source-versions.json
 .~lock.*#
 ~$*
